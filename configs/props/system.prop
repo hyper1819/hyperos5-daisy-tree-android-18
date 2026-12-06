@@ -3,23 +3,23 @@
 # These properties identify this partition image.
 ####################################
 ro.product.system.brand=Xiaomi
-ro.product.system.device=missi
+ro.product.system.device=daisy
 ro.product.system.manufacturer=Xiaomi
-ro.product.system.model=Xiaomi A2 Lite
-ro.product.system.name=missi
+ro.product.system.model=Mi A2 Lite
+ro.product.system.name=daisy
 ro.system.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi
 ro.system.product.cpu.abilist32=armeabi-v7a,armeabi
 ro.system.product.cpu.abilist64=arm64-v8a
 ro.system.build.date=Thu Nov 12 16:15:14 CST 2026
 ro.system.build.date.utc=1794471314
-ro.system.build.fingerprint=Xiaomi/pandora/miproduct:17/CP2A.260605.016/OS4.0.8.0.XBLCNXM:user/release-keys
+ro.system.build.fingerprint=Redmi/vnd_dew/dew:17/CP2A.260605.016/OS4.0.8.0.XBNMIXM:user/release-keys
 ro.system.build.id=CP2A.260605.016
 ro.system.build.uuid=UywnWiQc15ICtP1PPIfmF--jrLQkOiXDA6d9GBO01A0
 ro.system.build.tags=release-keys
 ro.system.build.type=user
-ro.system.build.version.incremental=4.0.0.20.XPBCNXM.D00
-ro.system.build.version.release=17
-ro.system.build.version.release_or_codename=17
+ro.system.build.version.incremental=OS5.0.8.0.XBNMIXM
+ro.system.build.version.release=18
+ro.system.build.version.release_or_codename=18
 ro.system.build.version.sdk=37
 ro.system.build.version.sdk_full=37.0
 ####################################
@@ -28,31 +28,31 @@ ro.system.build.version.sdk_full=37.0
 # begin build properties
 ro.build.id=CP2A.260605.016
 ro.build.uuid=UywnWiQc15ICtP1PPIfmF--jrLQkOiXDA6d9GBO01A0
-ro.build.version.incremental=4.0.0.20.XPBCNXM.D00
+ro.build.version.incremental=OS5.0.8.0.XBNMIXM
 ro.build.version.sdk=37
 ro.build.version.sdk_full=37.0
 ro.build.version.preview_sdk=0
 ro.build.version.preview_sdk_fingerprint=REL
 ro.build.version.codename=REL
 ro.build.version.all_codenames=REL
-ro.build.version.known_codenames=Base,Base11,Cupcake,Donut,Eclair,Eclair01,EclairMr1,Froyo,Gingerbread,GingerbreadMr1,Honeycomb,HoneycombMr1,HoneycombMr2,IceCreamSandwich,IceCreamSandwichMr1,JellyBean,JellyBeanMr1,JellyBeanMr2,Kitkat,KitkatWatch,Lollipop,LollipopMr1,M,N,NMr1,O,OMr1,P,Q,R,S,Sv2,Tiramisu,UpsideDownCake,VanillaIceCream,Baklava,CANARY,CinnamonBun
-ro.build.version.release_or_codename=17
-ro.build.version.release_or_preview_display=17
-ro.build.version.security_patch=2026-06-01
+ro.build.version.known_codenames=Base,Base11,Cupcake,Donut,Eclair,Eclair01,EclairMr1,Froyo,Gingerbread,GingerbreadMr1,Honeycomb,HoneycombMr1,HoneycombMr2,IceCreamSandwich,IceCreamSandwichMr1,JellyBean,JellyBeanMr1,JellyBeanMr2,Kitkat,KitkatWatch,Lollipop,LollipopMr1,M,N,NMr1,O,OMr1,P,Q,R,S,Sv2,Tiramisu,UpsideDownCake,VanillaIceCream,Baklava,CANARY,CinnamonBun,Daifuku
+ro.build.version.release_or_codename=18
+ro.build.version.release_or_preview_display=18
+ro.build.version.security_patch=2027-01-01
 ro.build.version.min_supported_target_sdk=1
 ro.install.allow_old_sdk=true
 ro.build.date=Thu Nov 12 16:15:14 CST 2026
 ro.build.date.utc=1794471314
 ro.build.type=user
 ro.build.tags=release-keys
-ro.build.flavor=missi-user
+ro.build.flavor=vnd_dew-user
 # ro.product.cpu.abi and ro.product.cpu.abi2 are obsolete,
 # use ro.product.cpu.abilist instead.
 ro.product.cpu.abi=arm64-v8a
 ro.product.locale=en-US
 ro.wifi.channels=
 # Do not try to parse description or thumbprint
-ro.build.description=pandora-user 17 CP2A.260605.016 OS4.0.8.0.XBLCNXM release-keys
+ro.build.description=vnd_dew-user 17 CP2A.260605.016 OS4.0.8.0.XBNMIXM release-keys
 # end build properties
 ####################################
 # from device/qcom/qssi_64/system.prop
@@ -72,7 +72,7 @@ persist.rild.nitz_short_ons_2=
 persist.rild.nitz_short_ons_3=
 # Set network mode to (NR_LTE_TDSCDMA_CDMA_EVDO_GSM_WCDMA, NR_LTE_TDSCDMA_CDMA_EVDO_GSM_WCDMA) for 8+8 mode device on DSDS mode
 ro.telephony.default_network=9,9
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # dalvik.vm.heapsize=36m (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below)
+# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # dalvik.vm.heapsize=36m (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below) (overridden below)
 dalvik.vm.dex2oat64.enabled=true
 dev.pm.dyn_samplingrate=1
 #ro.hdmi.enable=true
@@ -285,7 +285,7 @@ dalvik.vm.minidebuginfo=true
 dalvik.vm.dex2oat-minidebuginfo=true
 dalvik.vm.madvise.vdexfile.size=104857600
 dalvik.vm.madvise.odexfile.size=104857600
-dalvik.vm.usap_pool_enabled=false
+dalvik.vm.usap_pool_enabled=true
 dalvik.vm.usap_refill_threshold=1
 dalvik.vm.usap_pool_size_max=3
 dalvik.vm.usap_pool_size_min=1
@@ -327,7 +327,7 @@ ro.build.backported_fixes.alias_bitset.long_list=114
 
 
 # === Daisy Hardware, Performance & Riajul Branding Properties ===
-ro.sf.lcd_density=392
+ro.sf.lcd_density=420
 ro.surface_flinger.supports_background_blur=0
 persist.sys.background_blur_supported=false
 ro.miui.has_blur=0
@@ -341,7 +341,7 @@ persist.sys.miui.sf_cores=0-7
 persist.sys.miui_animator_sched.bigcores=0-7
 persist.sys.miui_animator_sched.big_prime_cores=0-7
 persist.vendor.display.miui.composer_boost=0-7
-ro.product.mod_device=daisy
+ro.product.mod_device=daisy_global
 ro.product.odm.name=daisy
 ro.soc.model=Snapdragon 625
 ro.mi.os.soc.vendor=qcom
@@ -363,9 +363,9 @@ ro.com.google.gmsversion=17_202607
 ro.setupwizard.mode=OPTIONAL
 ro.build.user=Riajul
 ro.build.host=Riajul-Ubuntu
-ro.build.version.release=17
-ro.build.display.id=HyperOS 4 Android 17 - Mi A2 Lite by Riajul
-ro.miui.ui.version.name=4.0.0.20
+ro.build.version.release=18
+ro.build.display.id=HyperOS 5 Android 18 - Mi A2 Lite by Riajul
+ro.miui.ui.version.name=5.0.0.1
 
 # === Early-Boot Unsecured ADB ===
 ro.debuggable=0
@@ -516,11 +516,57 @@ ro.board.first_api_level=27
 # ==============================================================================
 
 # ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
+
+# ==============================================================================
 # OxygenOS 15 Smoothness & Performance Tuning for Daisy (SDM625 / 3-4GB RAM)
 # ==============================================================================
 dalvik.vm.heapstartsize=8m
-dalvik.vm.heapgrowthlimit=256m
-dalvik.vm.heapsize=512m
+dalvik.vm.heapgrowthlimit=192m
+dalvik.vm.heapsize=384m
 dalvik.vm.heaptargetutilization=0.75
 dalvik.vm.heapminfree=2m
 dalvik.vm.heapmaxfree=8m

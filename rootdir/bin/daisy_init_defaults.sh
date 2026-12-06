@@ -29,23 +29,37 @@ setprop persist.sys.feature.island.animation true
 setprop persist.sys.feature.island.shader false
 setprop persist.sys.xring_extm.enable false
 
-# Spoof verified boot state via resetprop if KernelSU binary is present (Play Integrity helper)
-for rp in /data/adb/ksu/bin/resetprop /sbin/resetprop /vendor/bin/resetprop; do
+# Spoof verified boot state & clean build props via resetprop if root manager binary is present (Play Integrity helper)
+for rp in /data/adb/ksu/bin/resetprop /data/adb/ap/bin/resetprop /data/adb/magisk/resetprop /sbin/resetprop /vendor/bin/resetprop; do
     if [ -x "$rp" ]; then
         "$rp" -n ro.boot.verifiedbootstate green 2>/dev/null
         "$rp" -n ro.boot.flash.locked 1 2>/dev/null
         "$rp" -n ro.boot.vbmeta.device_state locked 2>/dev/null
         "$rp" -n ro.boot.veritymode enforcing 2>/dev/null
-        "$rp" -n ro.build.version.security_patch 2026-06-01 2>/dev/null
+        "$rp" -n ro.secureboot.lockstate locked 2>/dev/null
+        "$rp" -n ro.boot.warranty_bit 0 2>/dev/null
+        "$rp" -n ro.warranty_bit 0 2>/dev/null
+        "$rp" -n ro.is_ever_orange 0 2>/dev/null
+        "$rp" -n ro.build.version.security_patch 2027-01-01 2>/dev/null
+        "$rp" -n ro.product.mod_device daisy_global 2>/dev/null
+        "$rp" -n ro.miui.build.region global 2>/dev/null
+        "$rp" -n ro.vendor.miui.build.region global 2>/dev/null
+        "$rp" -n ro.miui.region US 2>/dev/null
+        "$rp" -n ro.vendor.miui.region US 2>/dev/null
+        "$rp" -n ro.miui.cust_variant global 2>/dev/null
+        "$rp" -n ro.vendor.miui.cust_variant global 2>/dev/null
         "$rp" -n ro.vendor.build.type user 2>/dev/null
+        "$rp" -n ro.odm.build.type user 2>/dev/null
+        "$rp" -n ro.vendor_dlkm.build.type user 2>/dev/null
+        "$rp" -n ro.bootimage.build.version.incremental OS4.0.8.0.XBLCNXM 2>/dev/null
         break
     fi
 done
 
-echo 90 > /proc/sys/vm/swappiness 2>/dev/null
+echo 60 > /proc/sys/vm/swappiness 2>/dev/null
 echo 0 > /proc/sys/vm/page-cluster 2>/dev/null
-echo 80 > /proc/sys/vm/vfs_cache_pressure 2>/dev/null
-echo 32768 > /proc/sys/vm/extra_free_kbytes 2>/dev/null
+echo 90 > /proc/sys/vm/vfs_cache_pressure 2>/dev/null
+echo 36864 > /proc/sys/vm/extra_free_kbytes 2>/dev/null
 echo 16384 > /proc/sys/vm/min_free_kbytes 2>/dev/null
 echo 5 > /proc/sys/vm/dirty_background_ratio 2>/dev/null
 echo 15 > /proc/sys/vm/dirty_ratio 2>/dev/null
@@ -56,14 +70,20 @@ echo 128 > /sys/block/mmcblk0/queue/read_ahead_kb 2>/dev/null
 echo 0 > /sys/block/mmcblk0/queue/add_random 2>/dev/null
 echo 2 > /sys/block/mmcblk0/queue/rq_affinity 2>/dev/null
 echo 0 > /sys/block/mmcblk0/queue/iostats 2>/dev/null
-echo 85 > /proc/sys/kernel/sched_upmigrate 2>/dev/null
-echo 70 > /proc/sys/kernel/sched_downmigrate 2>/dev/null
+echo 75 > /proc/sys/kernel/sched_upmigrate 2>/dev/null
+echo 60 > /proc/sys/kernel/sched_downmigrate 2>/dev/null
 echo 1 > /proc/sys/kernel/sched_autogroup_enabled 2>/dev/null
-echo "0:1689600 1:1689600 2:1689600 3:1689600 4:1401600 5:1401600 6:1401600 7:1401600" > /sys/module/cpu_boost/parameters/input_boost_freq 2>/dev/null
-echo 120 > /sys/module/cpu_boost/parameters/input_boost_ms 2>/dev/null
+echo 1804800 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq 2>/dev/null
+echo 75 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load 2>/dev/null
+echo 500 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 2>/dev/null
+echo 5000 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 2>/dev/null
+echo 1 > /sys/devices/system/cpu/cpufreq/schedutil/iowait_boost_enable 2>/dev/null
+echo "0:1804800 1:1804800 2:1804800 3:1804800 4:1804800 5:1804800 6:1804800 7:1804800" > /sys/module/cpu_boost/parameters/input_boost_freq 2>/dev/null
+echo 150 > /sys/module/cpu_boost/parameters/input_boost_ms 2>/dev/null
 echo 1 > /sys/module/cpu_boost/parameters/sched_boost_on_input 2>/dev/null
-echo 6 > /sys/class/kgsl/kgsl-3d0/default_pwrlevel 2>/dev/null
-echo 70 > /sys/class/kgsl/kgsl-3d0/idle_timer 2>/dev/null
+echo 6 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel 2>/dev/null
+echo 4 > /sys/class/kgsl/kgsl-3d0/default_pwrlevel 2>/dev/null
+echo 120 > /sys/class/kgsl/kgsl-3d0/idle_timer 2>/dev/null
 
 # Ensure 2GB ZRAM (lz4) for maximum background app retention & lag-free foreground
 if [ -b /dev/block/zram0 ]; then
@@ -79,8 +99,11 @@ if [ -b /dev/block/zram0 ]; then
 fi
 
 # 2. One-time Settings/PM setup (runs synchronously so oneshot init doesn't kill subshell)
-MARKER=/data/system/daisy_v37c_init_done
+MARKER=/data/system/daisy_v41_init_done
 if [ ! -f "$MARKER" ]; then
+    pm uninstall --user 0 mark.via.gp >/dev/null 2>&1
+    pm uninstall --user 0 com.google.android.apps.nbu.files >/dev/null 2>&1
+    device_config put activity_manager no_kill_cached_processes_post_boot_completed_duration_millis 15000 >/dev/null 2>&1
     # Normalize any stale 5G preferred_network_mode (e.g. 32/33) to native 2G/3G/4G (9,9)
     CUR_NET=$(settings get global preferred_network_mode 2>/dev/null)
     case "$CUR_NET" in
@@ -97,31 +120,69 @@ if [ ! -f "$MARKER" ]; then
     pm enable --user 0 com.miui.face >/dev/null 2>&1
     pm enable --user 0 com.miui.aod >/dev/null 2>&1
     pm enable --user 0 com.xiaomi.account >/dev/null 2>&1
+    pm enable --user 0 com.xiaomi.xmsf >/dev/null 2>&1
+    pm enable --user 0 com.miui.cloudservice >/dev/null 2>&1
+    pm enable --user 0 com.miui.micloudsync >/dev/null 2>&1
     pm enable --user 0 com.miui.mediaviewer >/dev/null 2>&1
+    pm enable --user 0 com.android.fileexplorer >/dev/null 2>&1
+    pm enable --user 0 com.miui.gallery >/dev/null 2>&1
+    pm enable --user 0 com.android.chrome >/dev/null 2>&1
+    pm enable --user 0 com.google.android.trichromelibrary >/dev/null 2>&1
+    pm enable --user 0 com.google.android.gms >/dev/null 2>&1
+    pm enable --user 0 com.google.android.gsf >/dev/null 2>&1
+    pm enable --user 0 com.android.vending >/dev/null 2>&1
+    cmd role add-role-holder --user 0 android.app.role.BROWSER com.android.chrome 1 >/dev/null 2>&1
+    pm set-default-browser com.android.chrome >/dev/null 2>&1
     settings put system notification_focus_protocol 3 >/dev/null 2>&1
-    settings put system aod_mode 1 >/dev/null 2>&1
-    settings put system aod_tap_to_show_mode 1 >/dev/null 2>&1
-    settings put secure aod_mode 1 >/dev/null 2>&1
-    settings put secure full_screen_aod_notification 1 >/dev/null 2>&1
-    settings put secure doze_enabled 1 >/dev/null 2>&1
-    settings put secure doze_always_on 1 >/dev/null 2>&1
-    settings put secure doze_tap_gesture 1 >/dev/null 2>&1
+    # AOD disabled by default after flash (feature & Settings toggle remain 100% functional)
+    settings put system aod_mode 0 >/dev/null 2>&1
+    settings put system aod_tap_to_show_mode 0 >/dev/null 2>&1
+    settings put secure aod_mode 0 >/dev/null 2>&1
+    settings put secure full_screen_aod_notification 0 >/dev/null 2>&1
+    settings put secure doze_enabled 0 >/dev/null 2>&1
+    settings put secure doze_always_on 0 >/dev/null 2>&1
+    settings put secure doze_tap_gesture 0 >/dev/null 2>&1
+    # Play Protect & Google Basic Services defaults
+    settings put global package_verifier_enable 1 >/dev/null 2>&1
+    settings put global package_verifier_user_consent 1 >/dev/null 2>&1
+    settings put global verifier_verify_adb_installs 1 >/dev/null 2>&1
+    settings put global upload_apk_enable 1 >/dev/null 2>&1
+    # LMKD PSI alignment (do not let device_config disable heaviest-task kill)
+    device_config put lmkd_native use_psi true >/dev/null 2>&1
+    device_config put lmkd_native kill_heaviest_task true >/dev/null 2>&1
+    device_config put lmkd_native thrashing_limit_critical 60 >/dev/null 2>&1
+    device_config put lmkd_native swap_free_low_percentage 15 >/dev/null 2>&1
     settings put system screen_brightness_mode 0 >/dev/null 2>&1
     settings put system screen_brightness 128 >/dev/null 2>&1
     settings put system haptic_feedback_enabled 1 >/dev/null 2>&1
     settings put system haptic_feedback_intensity 1 >/dev/null 2>&1
     settings put global background_blur_enable 0 >/dev/null 2>&1
     settings put global disable_window_blurs 1 >/dev/null 2>&1
-    settings put global transition_animation_scale 0.75 >/dev/null 2>&1
-    settings put global window_animation_scale 0.75 >/dev/null 2>&1
-    settings put global animator_duration_scale 0.75 >/dev/null 2>&1
+    settings put system advanced_textures 0 >/dev/null 2>&1
+    settings put secure advanced_textures 0 >/dev/null 2>&1
+    settings put global advanced_textures 0 >/dev/null 2>&1
+    settings put global transition_animation_scale 0.5 >/dev/null 2>&1
+    settings put global window_animation_scale 0.5 >/dev/null 2>&1
+    settings put global animator_duration_scale 0.5 >/dev/null 2>&1
+    settings put system miui_home_animation_rate 2 >/dev/null 2>&1
     settings put global development_settings_enabled 0 >/dev/null 2>&1
     settings put secure user_setup_complete 1 >/dev/null 2>&1
     settings put global device_provisioned 1 >/dev/null 2>&1
     mkdir -p /data/system 2>/dev/null
     touch "$MARKER" 2>/dev/null
-    for p in miui.systemui.plugin com.miui.aod com.android.incallui com.android.deskclock com.android.systemui com.miui.home com.android.settings com.android.phone com.xiaomi.account; do
-        cmd package compile -m speed-profile "$p" >/dev/null 2>&1
-    done
+    (
+        for p in com.android.systemui miui.systemui.plugin com.miui.home com.android.settings com.android.thememanager com.miui.aod; do
+            cmd package compile -m speed "$p" >/dev/null 2>&1
+        done
+        for p in com.android.incallui com.android.deskclock com.android.phone com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.android.camera com.miui.face com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview; do
+            cmd package compile -m speed-profile "$p" >/dev/null 2>&1
+        done
+    ) &
+elif dumpsys package com.android.systemui 2>/dev/null | grep -q "run-from-apk"; then
+    (
+        for p in com.android.systemui miui.systemui.plugin com.android.settings; do
+            cmd package compile -m speed "$p" >/dev/null 2>&1
+        done
+    ) &
 fi
 exit 0

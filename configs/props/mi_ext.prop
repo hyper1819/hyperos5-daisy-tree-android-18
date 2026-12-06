@@ -5,7 +5,7 @@ persist.audio.video.large_jpegopt_enable=1
 ro.ai.os.version.code=7
 ro.miui.device.xunlei.largemem=true
 ro.com.google.clientidbase.ms=android-xiaomi
-ro.product.mod_device=daisy
+ro.product.mod_device=daisy_global
 ipa_callback_in_displayfeature=true
 ro.thermal.iec.enable=true
 vendor.mi_ric.ddr_freq_monitor=true
@@ -24,28 +24,28 @@ ro.logd.size.security=64K
 ro.ai.os.version.name=OS4.0
 ro.boot.monitor=true
 bluetooth.device_id.product_id=0x1200
-ro.miui.build.region=cn
+ro.miui.build.region=global
 bluetooth.device_id.vendor_id=0x038F
 persist.vendor.camera.gesture.emoji.support=1
 persist.sys.greeze.scroff_bgctrl=true
 ro.logd.size.kernel=64K
 ro.mi.os.version.publish=true
 ro.mi.os.version.beta=false
-ro.mi.os.version.code=400
-ro.mi.os.version.name=4.0.0.20
-ro.mi.os.version.incremental=4.0.0.20.XPBCNXM
-ro.build.version.incremental=4.0.0.20.XPBCNXM.D00
+ro.mi.os.version.code=500
+ro.mi.os.version.name=5.0.0.1
+ro.mi.os.version.incremental=OS5.0.8.0.XBNMIXM
+ro.build.version.incremental=OS5.0.8.0.XBNMIXM
 ro.vendor.build.ab_ota_partitions=abl,aop,aop_config,bluetooth,boot,cpucp,cpucp_dtb,dcp,devcfg,dsp,dtbo,featenabler,hyp,hyp_ac_config,idmanager,imagefv,init_boot,keymaster,modem,modemfirmware,multiimgqti,odm,pdp,pdp_cdb,product,pvmfw,qtvm_dtbo,qupfw,recovery,secretkeeper,shrm,soccp,soccp_dcd,soccp_debug,spuservice,system,system_dlkm,system_ext,tme_config,tme_fw,tme_seq_patch,tz,tz_ac_config,tz_qti_config,uefi,uefisecapp,vbmeta,vbmeta_system,vendor,vendor_boot,vendor_dlkm,vm-bootsys,xbl,xbl_ac_config,xbl_config,xbl_ramdump,mi_product,mi_ext
 
-ro.miui.ui.version.name=4.0.0.20
+ro.miui.ui.version.name=5.0.0.1
 
-ro.miui.ui.version.code=400
+ro.miui.ui.version.code=500
 
-ro.system.build.version.incremental=4.0.0.20.XPBCNXM.D00
+ro.system.build.version.incremental=OS5.0.8.0.XBNMIXM
 
-ro.product.build.version.incremental=4.0.0.20.XPBCNXM.D00
+ro.product.build.version.incremental=OS5.0.8.0.XBNMIXM
 
-ro.system_ext.build.version.incremental=4.0.0.20.XPBCNXM.D00
+ro.system_ext.build.version.incremental=OS5.0.8.0.XBNMIXM
 
 rust.runtime_active=1
 
@@ -55,15 +55,15 @@ qemu.hw.mainkeys=0
 
 ro.control_privapp_permissions=log
 
-ro.product.marketname=Xiaomi A2 Lite
+ro.product.marketname=Mi A2 Lite
 
-ro.product.model=Xiaomi A2 Lite
+ro.product.model=Mi A2 Lite
 
-ro.product.system.model=Xiaomi A2 Lite
+ro.product.system.model=Mi A2 Lite
 
-ro.product.product.model=Xiaomi A2 Lite
+ro.product.product.model=Mi A2 Lite
 
-ro.config.device_name=Xiaomi A2 Lite
+ro.config.device_name=Mi A2 Lite
 
 ro.soc.model=Snapdragon 625
 
@@ -137,7 +137,7 @@ debug.sf.hw=1
 
 ro.config.avoid_gfx_accel=false
 
-ro.vendor.qti.sys.fw.bg_apps_limit=32
+ro.vendor.qti.sys.fw.bg_apps_limit=12
 
 persist.sys.perf.gaming_mode=1
 
@@ -153,9 +153,9 @@ ro.miui.default_wallpaper=/system/etc/wallpaper_defaults/home_wallpaper.jpg
 
 persist.sys.wallpaper_type=1
 
-persist.sys.device_name=Xiaomi A2 Lite
+persist.sys.device_name=Mi A2 Lite
 
-persist.private.device_name=Xiaomi A2 Lite
+persist.private.device_name=Mi A2 Lite
 
 persist.sys.support_view_smoothcorner=false
 
@@ -301,11 +301,11 @@ ro.vendor.media_performance_class=0
 
 ro.odm.build.media_performance_class=0
 
-persist.sys.usap_pool_enabled=false
+persist.sys.usap_pool_enabled=true
 
-persist.sys.dynamic_usap_enabled=false
+persist.sys.dynamic_usap_enabled=true
 
-dalvik.vm.usap_pool_enabled=false
+dalvik.vm.usap_pool_enabled=true
 
 persist.sys.prestart.proc=false
 
@@ -321,19 +321,19 @@ persist.sys.offlinelog.bootlog=false
 
 persist.vendor.ssr.enable_ramdumps=0
 
-ro.lmk.psi_partial_stall_ms=150
+ro.lmk.psi_partial_stall_ms=50
 
-ro.lmk.psi_complete_stall_ms=800
+ro.lmk.psi_complete_stall_ms=300
 
-ro.lmk.thrashing_limit=100
+ro.lmk.thrashing_limit=35
 
-ro.lmk.thrashing_limit_decay=10
+ro.lmk.thrashing_limit_decay=15
 
-ro.lmk.swap_free_low_percentage=10
+ro.lmk.swap_free_low_percentage=15
 
-ro.lmk.swap_util_max=90
+ro.lmk.swap_util_max=80
 
-ro.sf.lcd_density=392
+ro.sf.lcd_density=420
 
 debug.sf.disable_backpressure=0
 
@@ -351,7 +351,7 @@ pm.dexopt.boot-after-mainline-update=verify
 
 ro.vendor.qti.sys.fw.bservice_enable=true
 
-ro.vendor.qti.sys.fw.bservice_limit=16
+ro.vendor.qti.sys.fw.bservice_limit=12
 
 ro.vendor.qti.sys.fw.bservice_age=5000
 
@@ -381,11 +381,11 @@ ro.surface_flinger.enable_layer_caching=false
 
 ro.surface_flinger.uclamp.min=128
 
-ro.build.version.security_patch=2026-06-01
+ro.build.version.security_patch=2027-01-01
 
-ro.system.build.security_patch=2026-06-01
+ro.system.build.security_patch=2027-01-01
 
-ro.product.build.security_patch=2026-06-01
+ro.product.build.security_patch=2027-01-01
 
 ro.product.locale=en-US
 
@@ -457,25 +457,25 @@ ro.debuggable=0
 
 ro.secure=1
 
-ro.build.fingerprint=Xiaomi/pandora/miproduct:17/CP2A.260605.016/OS4.0.8.0.XBLCNXM:user/release-keys
+ro.build.fingerprint=Redmi/vnd_dew/dew:17/CP2A.260605.016/OS4.0.8.0.XBNMIXM:user/release-keys
 
-ro.system.build.fingerprint=Xiaomi/pandora/miproduct:17/CP2A.260605.016/OS4.0.8.0.XBLCNXM:user/release-keys
+ro.system.build.fingerprint=Redmi/vnd_dew/dew:17/CP2A.260605.016/OS4.0.8.0.XBNMIXM:user/release-keys
 
-ro.system_ext.build.fingerprint=Xiaomi/pandora/miproduct:17/CP2A.260605.016/OS4.0.8.0.XBLCNXM:user/release-keys
+ro.system_ext.build.fingerprint=Redmi/vnd_dew/dew:17/CP2A.260605.016/OS4.0.8.0.XBNMIXM:user/release-keys
 
-ro.product.build.fingerprint=Xiaomi/pandora/miproduct:17/CP2A.260605.016/OS4.0.8.0.XBLCNXM:user/release-keys
+ro.product.build.fingerprint=Redmi/vnd_dew/dew:17/CP2A.260605.016/OS4.0.8.0.XBNMIXM:user/release-keys
 
-ro.build.description=pandora-user 17 CP2A.260605.016 OS4.0.8.0.XBLCNXM release-keys
+ro.build.description=vnd_dew-user 17 CP2A.260605.016 OS4.0.8.0.XBNMIXM release-keys
 
 ro.build.type=user
 
 ro.build.tags=release-keys
 
-ro.config.max_starting_bg=8
+ro.config.max_starting_bg=4
 
 ro.lmk.use_psi=true
 
-ro.lmk.kill_heaviest_task=false
+ro.lmk.kill_heaviest_task=true
 
 vendor.display.disable_scaler=1
 
@@ -493,11 +493,11 @@ persist.sys.smartpower.display_camera_fps_enable=false
 
 persist.sys.hwui.enable_texture_optimize=false
 
-dalvik.vm.heapsize=512m
+dalvik.vm.heapsize=384m
 
 ro.vendor.radio.5g=0
 
-dalvik.vm.heapgrowthlimit=256m
+dalvik.vm.heapgrowthlimit=192m
 
 persist.sys.xring_extm.enable=false
 
@@ -508,3 +508,109 @@ persist.sys.5g.indicator0=0
 persist.sys.5g.indicator1=0
 
 persist.vendor.radio.enable_temp_dds=false
+
+ro.product.device=daisy
+
+ro.product.system.device=daisy
+
+ro.product.product.device=daisy
+
+ro.product.system_ext.device=daisy
+
+ro.product.name=daisy
+
+ro.product.system.name=daisy
+
+ro.product.product.name=daisy
+
+ro.product.system_ext.name=daisy
+
+ro.hwui.use_vulkan=false
+
+debug.hwui.use_vulkan=false
+
+ro.hardware.vulkan=
+
+ro.product.system_ext.model=Mi A2 Lite
+
+ro.product.manufacturer=Xiaomi
+
+ro.product.system.manufacturer=Xiaomi
+
+ro.product.product.manufacturer=Xiaomi
+
+ro.product.system_ext.manufacturer=Xiaomi
+
+ro.sys.fw.bg_apps_limit=12
+
+ro.logd.size=64K
+
+profiler.force_disable_err_rpt=1
+
+profiler.force_disable_ulog=1
+
+ro.build.flavor=vnd_dew-user
+
+persist.sys.expend_heap_size=201326592
+
+ro.sys.fw.use_trim_settings=true
+
+ro.sys.fw.trim_enable_memory=2147483648
+
+ro.sys.fw.trim_empty_percent=100
+
+ro.sys.fw.trim_cache_percent=100
+
+persist.miui.extm.enable=0
+
+dalvik.vm.usap_pool_size_max=3
+
+dalvik.vm.usap_pool_size_min=1
+
+dalvik.vm.systemuicompilerfilter=speed
+
+dalvik.vm.heaptargetutilization=0.75
+
+ro.build.version.release=18
+
+ro.build.version.release_or_codename=18
+
+ro.build.version.release_or_preview_display=18
+
+ro.system.build.version.release=18
+
+ro.system.build.version.release_or_codename=18
+
+ro.product.build.version.release=18
+
+ro.product.build.version.release_or_codename=18
+
+ro.system_ext.build.version.release=18
+
+ro.system_ext.build.version.release_or_codename=18
+
+ro.build.version.known_codenames=Base,Base11,Cupcake,Donut,Eclair,Eclair01,EclairMr1,Froyo,Gingerbread,GingerbreadMr1,Honeycomb,HoneycombMr1,HoneycombMr2,IceCreamSandwich,IceCreamSandwichMr1,JellyBean,JellyBeanMr1,JellyBeanMr2,Kitkat,KitkatWatch,Lollipop,LollipopMr1,M,N,NMr1,O,OMr1,P,Q,R,S,Sv2,Tiramisu,UpsideDownCake,VanillaIceCream,Baklava,CANARY,CinnamonBun,Daifuku
+
+ro.build.display.id=HyperOS 5 Android 18 - Mi A2 Lite by Riajul
+
+ro.build.version.min_supported_target_sdk=1
+
+ro.build.characteristics=default
+
+persist.wm.debug.predictive_back=1
+
+persist.wm.debug.predictive_back_fallback_window_attribute=1
+
+persist.sys.background_app_trim_enable=true
+
+ro.vendor.miui.build.region=global
+
+ro.miui.region=US
+
+ro.vendor.miui.region=US
+
+ro.miui.cust_variant=global
+
+ro.vendor.miui.cust_variant=global
+
+ro.miui.ui.font.global_theme_apply=true

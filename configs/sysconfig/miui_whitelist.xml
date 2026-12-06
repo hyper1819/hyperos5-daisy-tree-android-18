@@ -39,4 +39,14 @@ platform cert need to be included, as apps signed with the platform cert are exe
   <hidden-api-whitelisted-app package="com.miui.miwallpaper" />
   <hidden-api-whitelisted-app package="com.miui.securitycenter" />
   <hidden-api-whitelisted-app package="com.miui.aod" />
+  <hidden-api-whitelisted-app package="com.xiaomi.account" />
+  <hidden-api-whitelisted-app package="com.miui.cloudservice" />
+  <hidden-api-whitelisted-app package="com.miui.micloudsync" />
+  <hidden-api-whitelisted-app package="com.xiaomi.xmsf" />
+  <hidden-api-whitelisted-app package="com.miui.mediaviewer" />
+  <hidden-api-whitelisted-app package="com.android.thememanager" />
+  <hidden-api-whitelisted-app package="com.android.camera" />
+  <hidden-api-whitelisted-app package="com.android.deskclock" />
+  <hidden-api-whitelisted-app package="com.miui.global.packageinstaller" />
+  <hidden-api-whitelisted-app package="com.miui.face" />
 </config>

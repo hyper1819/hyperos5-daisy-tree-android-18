@@ -1,5 +1,5 @@
 #!/sbin/sh
-# HyperOS 4 TWRP/OrangeFox Installer for Xiaomi Mi A2 Lite (daisy) - Ported by Riajul
+# HyperOS 5 TWRP/OrangeFox Installer for Xiaomi Mi A2 Lite (daisy) - Ported by Riajul
 # Maintainer: Riajul
 
 OUTFD=$2
@@ -17,13 +17,13 @@ set_progress() {
 set_progress 0.05
 
 ui_print " "
-ui_print "  _  _                      ___  ___   _ _  "
-ui_print " | || |_  _ _ __  ___ _ _ / _ \/ __| | | | "
-ui_print " | __ | || | '_ \/ -_) '_| (_) \__ \ |_  _| "
-ui_print " |_||_|\_, | .__/\___|_|  \___/|___/   |_|  "
-ui_print "       |__/|_|                              "
+ui_print "  _  _                      ___  ___   ___ "
+ui_print " | || |_  _ _ __  ___ _ _ / _ \/ __| | __|"
+ui_print " | __ | || | '_ \/ -_) '_| (_) \__ \ |__ \\"
+ui_print " |_||_|\_, | .__/\___|_|  \___/|___/ |___/"
+ui_print "       |__/|_|                            "
 ui_print " "
-ui_print "  HyperOS 4 (Android 17) for Mi A2 Lite - Ported by Riajul"
+ui_print "  HyperOS 5 (Android 18) for Mi A2 Lite - Ported by Riajul"
 ui_print "  Device     : Xiaomi Mi A2 Lite (daisy)"
 ui_print "  Maintainer : Riajul"
 ui_print " "
@@ -97,7 +97,7 @@ flash_image() {
 }
 
 if [ -n "$SPLASH_DEV" ]; then
-    ui_print "- Flashing splash logo (Android 17)..."
+    ui_print "- Flashing splash logo (Android 18)..."
     flash_image "splash.img" "$SPLASH_DEV" 2>/dev/null || true
 fi
 
