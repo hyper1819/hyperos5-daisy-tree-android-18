@@ -5,14 +5,14 @@ Device: Xiaomi Mi A2 Lite (daisy)
 Target OS: HyperOS 5 (Android 18 UI / Daifuku EasterEgg / 2027-01-01 SPL on API 37 Kernel 4.9 Base)
 Build Type: v41-Release (Chrome Default, Global Account/Viewers, Minimal EROFS, Full ART/Boot-Adservices Fixed)
 Maintainer: Riajul
-Build Duration: 299.99 seconds
-Build Timestamp: 2026-12-06 20:47:52 UTC
+Build Duration: 289.47 seconds
+Build Timestamp: 2026-12-06 21:52:27 UTC
 
 1. PARTITION LIMITS & SYSTEM.IMG AUDIT
 --------------------------------------------------------------------------------
 System Partition Max Size: 2,684,354,560 bytes (620,970 blocks / 2.37 GB)
-Repacked system.img Size:  2,681,540,608 bytes (2557.32 MB)
-Partition Headroom:        2,813,952 bytes (2.68 MB / 0.10% free)
+Repacked system.img Size:  2,681,544,704 bytes (2557.32 MB)
+Partition Headroom:        2,809,856 bytes (2.68 MB / 0.10% free)
 Filesystem Type:           EROFS
 Compression Algorithm:     LZ4HC (level 12)
 Filesystem Integrity:      VERIFIED (fsck.erofs passed with 0 errors)
@@ -79,7 +79,7 @@ C. Authenticity & Compliance:
   PROOF: /system/lib64/libui.swcodec.so -> NID=63095192, Inode_size=32, Xattr_size=16, security.selinux = u:object_r:system_file:s0
   PROOF: /system/lib/libui.swcodec.so -> NID=58103402, Inode_size=32, Xattr_size=16, security.selinux = u:object_r:system_file:s0
   PROOF: /system/etc/media_codecs_swcodec.xml -> NID=49768698, Inode_size=32, Xattr_size=16, security.selinux = u:object_r:system_file:s0
-  PROOF: /system_ext/priv-app/MIUIBiometric/MIUIBiometric.apk -> NID=79401728, Inode_size=32, Xattr_size=16, security.selinux = u:object_r:system_file:s0
+  PROOF: /system_ext/priv-app/MIUIBiometric/MIUIBiometric.apk -> NID=79401856, Inode_size=32, Xattr_size=16, security.selinux = u:object_r:system_file:s0
   PROOF: /product/app/MediaViewerGlobal/MediaViewerGlobal.apk -> NID=7710592, Inode_size=32, Xattr_size=16, security.selinux = u:object_r:system_file:s0
   PROOF: /product/app/MIUIFileExplorerGlobal/MIUIFileExplorerGlobal.apk -> NID=3862656, Inode_size=32, Xattr_size=16, security.selinux = u:object_r:system_file:s0
   PROOF: /product/app/MIUIXiaomiAccountGlobal/MIUIXiaomiAccountGlobal.apk -> NID=6660992, Inode_size=32, Xattr_size=16, security.selinux = u:object_r:system_file:s0
@@ -91,14 +91,14 @@ Total Unlabeled Inodes:    0 (100% compliant)
 
 4. FINAL DELIVERABLE ZIP
 --------------------------------------------------------------------------------
-ZIP File:                  /home/riajul/Pictures/HyperOS/HyperOS-5.0.8-Android18-daisy-v42-Release.zip
-ZIP Size:                  2,419,095,670 bytes (2307.03 MB)
+ZIP File:                  /home/riajul/Pictures/HyperOS/HyperOS-5.0.8-Android18-daisy-v43-Release.zip
+ZIP Size:                  2,419,119,947 bytes (2307.05 MB)
 ZIP Integrity:             VERIFIED (unzip -t passed with 0 CRC errors)
 
 5. SHA-256 CHECKSUMS
 --------------------------------------------------------------------------------
-ZIP:        7522bcc54a55adbf82089a2d754713bac222777f94fdc76f72c208991f7875bd  HyperOS-5.0.8-Android18-daisy-v42-Release.zip
-system.img: 8810f22dac123d91fa323399e795f3c909ae4e420b615db00c0f9ff32e8c3e7d  system.img
+ZIP:        5338c38b4fe97d21589cfa8294d87aea7f3a97b36a34f509cbc1504c3dc44394  HyperOS-5.0.8-Android18-daisy-v43-Release.zip
+system.img: 8e8acfb2881ae90c5fb462043a5b01a497773f087b0e0b19988a0c1942a9d879  system.img
 boot.img:   1fcb394fea357d1795c634956b7f5b773b0b8277b118151832bb68c6e63e2916  boot.img
-vendor.img: f7bf2f9b7a509ae9af2c0ef86d6eb185968d95127763896d15ce70148dc565f4  vendor.img
+vendor.img: d4fa62c622eb5b2c8d45db33d5c000d6c4c31305801274e583e124c6f067b415  vendor.img
 ================================================================================

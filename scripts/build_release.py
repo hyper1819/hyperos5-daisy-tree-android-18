@@ -17,10 +17,10 @@ TARGET = os.path.join(WORKSPACE, "daisy_target")
 SYSTEM_IMG = os.path.join(WORKSPACE, "system.img")
 BOOT_IMG = os.path.join(WORKSPACE, "boot.img")
 VENDOR_IMG = os.path.join(WORKSPACE, "vendor.img")
-FINAL_ZIP = os.path.join(WORKSPACE, "HyperOS-5.0.8-Android18-daisy-v42-Release.zip")
+FINAL_ZIP = os.path.join(WORKSPACE, "HyperOS-5.0.8-Android18-daisy-v43-Release.zip")
 ALIAS_ZIP = os.path.join(WORKSPACE, "HyperOS-5-Android18-daisy.zip")
-BUILD_REPORT = os.path.join(WORKSPACE, "v42_release_build_report.txt")
-CHANGES_MD = os.path.join(WORKSPACE, "release_v42_changes.md")
+BUILD_REPORT = os.path.join(WORKSPACE, "v43_release_build_report.txt")
+CHANGES_MD = os.path.join(WORKSPACE, "release_v43_changes.md")
 MAX_SYSTEM_SIZE = 2684354560
 
 def log(msg):
@@ -2314,7 +2314,6 @@ def update_build_prop_performance():
         'ro.sf.lcd_sec_density': '420',
         'persist.miui.density_v2': '420',
         'dalvik.vm.heapgrowthlimit': '192m',
-        'ro.sys.fw.bg_apps_limit': '20',
         'ro.logd.size': '64K',
         'profiler.force_disable_err_rpt': '1',
         'profiler.force_disable_ulog': '1',
@@ -2388,7 +2387,10 @@ def update_build_prop_performance():
         'debug.sf.disable_client_composition_cache': '0',
         'debug.sf.predict_hwc_composition_strategy': '1',
         'debug.sf.use_phase_offsets_as_durations': '1',
-        'debug.sf.late.sf.duration': '11500000',
+        'debug.sf.late.app.duration': '12500000',
+        'debug.sf.early.app.duration': '14000000',
+        'debug.sf.earlyGl.app.duration': '14000000',
+        'debug.sf.late.sf.duration': '12000000',
         'debug.sf.early.sf.duration': '13500000',
         'debug.sf.earlyGl.sf.duration': '13500000',
         'ro.kernel.android.checkjni': '0',
@@ -2413,11 +2415,17 @@ def update_build_prop_performance():
         'persist.sys.hwui.enable_texture_optimize': 'true',
         'debug.hwui.render_dirty_regions': 'true',
         'touch.pressure.scale': '0.001',
-        'windowsmgr.max_events_per_sec': '150',
-        'ro.min_pointer_dur': '8',
+        'windowsmgr.max_events_per_sec': '240',
+        'ro.min_pointer_dur': '4',
+        'view.touch_slop': '4',
+        'persist.sys.touch_up_boost.enable': 'true',
+        'persist.sys.miui.touch_response': '1',
+        'persist.sys.ui.hw': '1',
         'persist.sys.scrollingcache': '3',
         'persist.sys.mi.prerender': 'true',
         'persist.sys.trim_rendernode.enable': 'true',
+        'persist.sys.sf.color_saturation': '1.18',
+        'ro.surface_flinger.set_touch_timer_ms': '200',
         'ro.surface_flinger.use_context_priority': 'true',
         'ro.surface_flinger.enable_layer_caching': 'true',
         'ro.surface_flinger.uclamp.min': '128',
@@ -2479,23 +2487,35 @@ def update_build_prop_performance():
         'persist.debug.perfetto.persistent_sysui_tracing_for_bugreport': '0',
         'persist.sys.offlinelog.bootlog': 'false',
         'persist.vendor.ssr.enable_ramdumps': '0',
-        'ro.vendor.qti.sys.fw.bg_apps_limit': '12',
-        'ro.sys.fw.bg_apps_limit': '12',
-        'ro.config.max_starting_bg': '4',
+        'ro.vendor.qti.sys.fw.bg_apps_limit': '24',
+        'ro.sys.fw.bg_apps_limit': '24',
+        'ro.config.max_starting_bg': '6',
         'ro.sys.fw.use_trim_settings': 'true',
         'ro.sys.fw.trim_enable_memory': '2147483648',
         'ro.sys.fw.trim_empty_percent': '100',
         'ro.sys.fw.trim_cache_percent': '100',
         'ro.lmk.use_psi': 'true',
         'ro.lmk.kill_heaviest_task': 'true',
-        'ro.lmk.psi_partial_stall_ms': '50',
-        'ro.lmk.psi_complete_stall_ms': '300',
-        'ro.lmk.thrashing_limit': '35',
+        'ro.lmk.psi_partial_stall_ms': '70',
+        'ro.lmk.psi_complete_stall_ms': '400',
+        'ro.lmk.thrashing_limit': '45',
         'ro.lmk.thrashing_limit_decay': '15',
-        'ro.lmk.swap_free_low_percentage': '15',
-        'ro.lmk.swap_util_max': '80',
+        'ro.lmk.swap_free_low_percentage': '10',
+        'ro.lmk.swap_util_max': '85',
         'persist.sys.perf.gaming_mode': '1',
         'sys.use_fifo_ui': '1',
+        # Connectivity, Power Collapse & Battery Efficiency (zero performance loss)
+        'net.tcp_def_init_rwnd': '60',
+        'ro.ril.hsxpa': '5',
+        'ro.ril.gprsclass': '12',
+        'ro.ril.hep': '1',
+        'ro.ril.hsdpa.category': '24',
+        'ro.ril.hsupa.category': '7',
+        'pm.sleep_mode': '1',
+        'ro.ril.disable.power.collapse': '0',
+        'wifi.supplicant_scan_interval': '180',
+        'persist.sys.offlinelog.kernel': 'false',
+        'persist.sys.offlinelog.logcat': 'false',
         # Daisy Native 2G/3G/4G Network & Radio Optimization
         'ro.telephony.default_network': '9,9',
         'persist.radio.sa.user.enabled': '0',
@@ -2543,7 +2563,7 @@ def update_build_prop_performance():
         'pm.dexopt.boot-after-ota': 'verify',
         'pm.dexopt.boot-after-mainline-update': 'verify',
         'ro.vendor.qti.sys.fw.bservice_enable': 'true',
-        'ro.vendor.qti.sys.fw.bservice_limit': '12',
+        'ro.vendor.qti.sys.fw.bservice_limit': '20',
         'ro.vendor.qti.sys.fw.bservice_age': '5000',
     }
     for pf in [
@@ -2654,34 +2674,91 @@ for rp in /data/adb/ksu/bin/resetprop /data/adb/ap/bin/resetprop /data/adb/magis
     fi
 done
 
-echo 60 > /proc/sys/vm/swappiness 2>/dev/null
-echo 0 > /proc/sys/vm/page-cluster 2>/dev/null
-echo 90 > /proc/sys/vm/vfs_cache_pressure 2>/dev/null
-echo 36864 > /proc/sys/vm/extra_free_kbytes 2>/dev/null
-echo 16384 > /proc/sys/vm/min_free_kbytes 2>/dev/null
-echo 5 > /proc/sys/vm/dirty_background_ratio 2>/dev/null
-echo 15 > /proc/sys/vm/dirty_ratio 2>/dev/null
+apply_daisy_tuning() {
+    echo 80 > /proc/sys/vm/swappiness 2>/dev/null
+    echo 0 > /proc/sys/vm/page-cluster 2>/dev/null
+    echo 60 > /proc/sys/vm/vfs_cache_pressure 2>/dev/null
+    echo 32768 > /proc/sys/vm/extra_free_kbytes 2>/dev/null
+    echo 16384 > /proc/sys/vm/min_free_kbytes 2>/dev/null
+    echo 5 > /proc/sys/vm/dirty_background_ratio 2>/dev/null
+    echo 15 > /proc/sys/vm/dirty_ratio 2>/dev/null
+    echo 10 > /proc/sys/vm/stat_interval 2>/dev/null
 
-# Kernel scheduler & eMMC I/O tuning for smooth 60Hz UI on MSM8953
-echo noop > /sys/block/mmcblk0/queue/scheduler 2>/dev/null
-echo 128 > /sys/block/mmcblk0/queue/read_ahead_kb 2>/dev/null
-echo 0 > /sys/block/mmcblk0/queue/add_random 2>/dev/null
-echo 2 > /sys/block/mmcblk0/queue/rq_affinity 2>/dev/null
-echo 0 > /sys/block/mmcblk0/queue/iostats 2>/dev/null
-echo 75 > /proc/sys/kernel/sched_upmigrate 2>/dev/null
-echo 60 > /proc/sys/kernel/sched_downmigrate 2>/dev/null
-echo 1 > /proc/sys/kernel/sched_autogroup_enabled 2>/dev/null
-echo 1804800 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq 2>/dev/null
-echo 75 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load 2>/dev/null
-echo 500 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 2>/dev/null
-echo 5000 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 2>/dev/null
-echo 1 > /sys/devices/system/cpu/cpufreq/schedutil/iowait_boost_enable 2>/dev/null
-echo "0:1804800 1:1804800 2:1804800 3:1804800 4:1804800 5:1804800 6:1804800 7:1804800" > /sys/module/cpu_boost/parameters/input_boost_freq 2>/dev/null
-echo 150 > /sys/module/cpu_boost/parameters/input_boost_ms 2>/dev/null
-echo 1 > /sys/module/cpu_boost/parameters/sched_boost_on_input 2>/dev/null
-echo 6 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel 2>/dev/null
-echo 4 > /sys/class/kgsl/kgsl-3d0/default_pwrlevel 2>/dev/null
-echo 120 > /sys/class/kgsl/kgsl-3d0/idle_timer 2>/dev/null
+    # Kernel scheduler, SchedTune, cpuctl & eMMC I/O tuning for smooth 60Hz UI on MSM8953
+    echo noop > /sys/block/mmcblk0/queue/scheduler 2>/dev/null
+    echo 128 > /sys/block/mmcblk0/queue/read_ahead_kb 2>/dev/null
+    echo 256 > /sys/block/mmcblk0/queue/nr_requests 2>/dev/null
+    echo 0 > /sys/block/mmcblk0/queue/add_random 2>/dev/null
+    echo 2 > /sys/block/mmcblk0/queue/rq_affinity 2>/dev/null
+    echo 0 > /sys/block/mmcblk0/queue/iostats 2>/dev/null
+    echo 70 > /proc/sys/kernel/sched_upmigrate 2>/dev/null
+    echo 55 > /proc/sys/kernel/sched_downmigrate 2>/dev/null
+    echo 1 > /proc/sys/kernel/sched_autogroup_enabled 2>/dev/null
+    echo 1804800 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq 2>/dev/null
+    echo 70 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load 2>/dev/null
+    echo 250 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 2>/dev/null
+    echo 15000 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 2>/dev/null
+    echo 1 > /sys/devices/system/cpu/cpufreq/schedutil/iowait_boost_enable 2>/dev/null
+    echo "0:1804800 1:1804800 2:1804800 3:1804800 4:1804800 5:1804800 6:1804800 7:1804800" > /sys/module/cpu_boost/parameters/input_boost_freq 2>/dev/null
+    echo 100 > /sys/module/cpu_boost/parameters/input_boost_ms 2>/dev/null
+    echo 1 > /sys/module/cpu_boost/parameters/sched_boost_on_input 2>/dev/null
+
+    # Ensure SchedTune groups exist & boost foreground/UI/touch responsiveness
+    if [ -d /dev/stune ]; then
+        for g in top-app rt touch foreground_window foreground background; do
+            mkdir -p "/dev/stune/$g" 2>/dev/null
+            chown system:system "/dev/stune/$g" "/dev/stune/$g/tasks" "/dev/stune/$g/cgroup.procs" 2>/dev/null
+            chmod 0664 "/dev/stune/$g/tasks" "/dev/stune/$g/cgroup.procs" 2>/dev/null
+        done
+        echo 15 > /dev/stune/top-app/schedtune.boost 2>/dev/null
+        echo 1 > /dev/stune/top-app/schedtune.prefer_idle 2>/dev/null
+        echo 20 > /dev/stune/rt/schedtune.boost 2>/dev/null
+        echo 1 > /dev/stune/rt/schedtune.prefer_idle 2>/dev/null
+        echo 20 > /dev/stune/touch/schedtune.boost 2>/dev/null
+        echo 1 > /dev/stune/touch/schedtune.prefer_idle 2>/dev/null
+        echo 10 > /dev/stune/foreground_window/schedtune.boost 2>/dev/null
+        echo 1 > /dev/stune/foreground_window/schedtune.prefer_idle 2>/dev/null
+        echo 5 > /dev/stune/foreground/schedtune.boost 2>/dev/null
+        echo 1 > /dev/stune/foreground/schedtune.prefer_idle 2>/dev/null
+        echo 0 > /dev/stune/background/schedtune.boost 2>/dev/null
+        echo 0 > /dev/stune/background/schedtune.prefer_idle 2>/dev/null
+    fi
+    echo 20480 > /dev/cpuctl/top-app/cpu.shares 2>/dev/null
+    echo 15360 > /dev/cpuctl/touch/cpu.shares 2>/dev/null
+    echo 15360 > /dev/cpuctl/display/cpu.shares 2>/dev/null
+    echo 12288 > /dev/cpuctl/foreground_window/cpu.shares 2>/dev/null
+    echo 8192 > /dev/cpuctl/foreground/cpu.shares 2>/dev/null
+    echo 10240 > /dev/cpuctl/rt/cpu.shares 2>/dev/null
+    echo 1024 > /dev/cpuctl/system-background/cpu.shares 2>/dev/null
+    echo 512 > /dev/cpuctl/background/cpu.shares 2>/dev/null
+    echo 512 > /dev/cpuctl/dex2oat/cpu.shares 2>/dev/null
+
+    # Adreno 506 GPU: 216MHz responsive floor up to 725MHz peak performance
+    echo msm-adreno-tz > /sys/class/kgsl/kgsl-3d0/devfreq/governor 2>/dev/null
+    echo 6 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel 2>/dev/null
+    echo 5 > /sys/class/kgsl/kgsl-3d0/default_pwrlevel 2>/dev/null
+    echo 0 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel 2>/dev/null
+    echo 80 > /sys/class/kgsl/kgsl-3d0/idle_timer 2>/dev/null
+    echo 1 > /sys/class/kgsl/kgsl-3d0/bus_split 2>/dev/null
+    echo 1 > /sys/class/kgsl/kgsl-3d0/hwcg 2>/dev/null
+    echo 1 > /sys/class/kgsl/kgsl-3d0/preemption 2>/dev/null
+
+    # Low-latency TCP / Wi-Fi / LTE stack tuning
+    echo 3 > /proc/sys/net/ipv4/tcp_fastopen 2>/dev/null
+    echo 1 > /proc/sys/net/ipv4/tcp_tw_reuse 2>/dev/null
+    echo 1 > /proc/sys/net/ipv4/tcp_low_latency 2>/dev/null
+    echo 1 > /proc/sys/net/ipv4/tcp_ecn 2>/dev/null
+    echo 0 > /proc/sys/net/ipv4/tcp_slow_start_after_idle 2>/dev/null
+    echo 1 > /proc/sys/net/ipv4/tcp_no_metrics_save 2>/dev/null
+    echo 15 > /proc/sys/net/ipv4/tcp_fin_timeout 2>/dev/null
+    echo 2500 > /proc/sys/net/core/netdev_max_backlog 2>/dev/null
+    echo 2048 > /proc/sys/net/ipv4/tcp_max_syn_backlog 2>/dev/null
+    echo 4194304 > /proc/sys/net/core/rmem_max 2>/dev/null
+    echo 4194304 > /proc/sys/net/core/wmem_max 2>/dev/null
+    setprop persist.sys.sf.color_saturation 1.18 2>/dev/null
+    echo 60 > /sys/class/graphics/fb0/idle_time 2>/dev/null
+}
+apply_daisy_tuning
 
 # Ensure 2GB ZRAM (lz4) for maximum background app retention & lag-free foreground
 if [ -b /dev/block/zram0 ]; then
@@ -2697,7 +2774,7 @@ if [ -b /dev/block/zram0 ]; then
 fi
 
 # 2. One-time Settings/PM setup (runs synchronously so oneshot init doesn't kill subshell)
-MARKER=/data/system/daisy_v42_init_done
+MARKER=/data/system/daisy_v43_init_done
 if [ ! -f "$MARKER" ]; then
     pm uninstall --user 0 mark.via.gp >/dev/null 2>&1
     pm uninstall --user 0 com.google.android.apps.nbu.files >/dev/null 2>&1
@@ -2750,8 +2827,8 @@ if [ ! -f "$MARKER" ]; then
     # LMKD PSI alignment (do not let device_config disable heaviest-task kill)
     device_config put lmkd_native use_psi true >/dev/null 2>&1
     device_config put lmkd_native kill_heaviest_task true >/dev/null 2>&1
-    device_config put lmkd_native thrashing_limit_critical 60 >/dev/null 2>&1
-    device_config put lmkd_native swap_free_low_percentage 15 >/dev/null 2>&1
+    device_config put lmkd_native thrashing_limit_critical 80 >/dev/null 2>&1
+    device_config put lmkd_native swap_free_low_percentage 10 >/dev/null 2>&1
     settings put system screen_brightness_mode 0 >/dev/null 2>&1
     settings put system screen_brightness 128 >/dev/null 2>&1
     settings put system haptic_feedback_enabled 1 >/dev/null 2>&1
@@ -2761,9 +2838,9 @@ if [ ! -f "$MARKER" ]; then
     settings put system advanced_textures 0 >/dev/null 2>&1
     settings put secure advanced_textures 0 >/dev/null 2>&1
     settings put global advanced_textures 0 >/dev/null 2>&1
-    settings put global transition_animation_scale 0.5 >/dev/null 2>&1
-    settings put global window_animation_scale 0.5 >/dev/null 2>&1
-    settings put global animator_duration_scale 0.5 >/dev/null 2>&1
+    settings put global transition_animation_scale 0.35 >/dev/null 2>&1
+    settings put global window_animation_scale 0.35 >/dev/null 2>&1
+    settings put global animator_duration_scale 0.35 >/dev/null 2>&1
     settings put system miui_home_animation_rate 2 >/dev/null 2>&1
     settings put global development_settings_enabled 0 >/dev/null 2>&1
     settings put secure user_setup_complete 1 >/dev/null 2>&1
@@ -2771,19 +2848,18 @@ if [ ! -f "$MARKER" ]; then
     mkdir -p /data/system 2>/dev/null
     touch "$MARKER" 2>/dev/null
 elif dumpsys package com.android.systemui 2>/dev/null | grep -q "run-from-apk"; then
-    rm -f /data/system/.v42_art_compiled 2>/dev/null
+    rm -f /data/system/.v43_art_compiled 2>/dev/null
 fi
-if [ ! -f /data/system/.v42_art_compiled ]; then
-    (
-        for p in com.android.systemui miui.systemui.plugin com.miui.home com.miui.face com.android.permissioncontroller com.android.server.telecomui com.android.phone com.miui.aod com.android.camera com.android.settings com.android.contacts com.android.mms com.android.incallui com.android.thememanager; do
-            cmd package compile -m speed "$p" >/dev/null 2>&1
-        done
-        for p in com.android.deskclock com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview; do
-            cmd package compile -m speed-profile "$p" >/dev/null 2>&1
-        done
-        touch /data/system/.v42_art_compiled 2>/dev/null
-    ) &
+if [ ! -f /data/system/.v43_art_compiled ]; then
+    for p in com.android.systemui miui.systemui.plugin com.miui.home com.miui.face com.android.permissioncontroller com.android.server.telecomui com.android.phone com.miui.aod com.android.camera com.android.settings com.android.contacts com.android.mms com.android.incallui com.android.thememanager; do
+        cmd package compile -m speed "$p" >/dev/null 2>&1
+    done
+    for p in com.android.deskclock com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview; do
+        cmd package compile -m speed-profile "$p" >/dev/null 2>&1
+    done
+    touch /data/system/.v43_art_compiled 2>/dev/null
 fi
+apply_daisy_tuning
 exit 0
 """
     with open(bin_sh, "w", encoding="utf-8") as f:
@@ -2793,16 +2869,16 @@ exit 0
     os.chmod(etc_sh, 0o755)
     log("  Updated & synced fast non-blocking daisy_init_defaults.sh (bin -> etc).")
 
-    # Tune system_ext/etc/perfinit.conf so system_perf_init respects MSM8953 1.5GB zRAM & dex2oat limits
+    # Tune system_ext/etc/perfinit.conf so system_perf_init respects MSM8953 2GB zRAM & dex2oat limits
     perfinit_path = os.path.join(TARGET, "system_ext/etc/perfinit.conf")
     if os.path.exists(perfinit_path):
         with open(perfinit_path, "r", encoding="utf-8") as f:
             pconf = json.load(f)
         common = pconf.setdefault("common", {})
         common["extm_on"] = 0
-        common["global_swappiness"] = 60
-        common["swappiness_on_start"] = {"def": 60}
-        common["swappiness_on_launcher"] = {"def": 60}
+        common["global_swappiness"] = 80
+        common["swappiness_on_start"] = {"def": 80}
+        common["swappiness_on_launcher"] = {"def": 80}
         common["reclaim_on_launcher"] = {"def": 0, "1": 0, "2": 0}
         common["reclaim_on_start"] = {"def": 0}
         common["zram_size"] = {
@@ -2810,12 +2886,32 @@ exit 0
             "6": 3072, "8": 4096, "10": 4096, "12": 4096,
             "16": 4096, "18": 4096, "20": 4096, "24": 4096, "32": 4096,
         }
-        common["dex2oat_threads"] = {"def": 1, "4": 2, "8": 3, "10": 4}
-        common["boot_dex2oat_threads"] = {"def": 1, "4": 3, "8": 4, "10": 4}
+        common["dex2oat_threads"] = {"def": 2, "4": 3, "8": 4, "10": 4}
+        common["boot_dex2oat_threads"] = {"def": 2, "4": 4, "8": 4, "10": 4}
         common["bg_dex2oat_threads"] = {k: (1 if k == "1" else 2) for k in ["def", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]}
         with open(perfinit_path, "w", encoding="utf-8") as f:
             json.dump(pconf, f, indent=4)
-        log("  Tuned system_ext/etc/perfinit.conf for Daisy (2GB zram, swappiness=60, reclaim_on_launcher=0, extm_on=0).")
+        log("  Tuned system_ext/etc/perfinit.conf for Daisy (2GB zram, swappiness=80, reclaim_on_launcher=0, extm_on=0).")
+
+    mcd_path = os.path.join(TARGET, "system_ext/etc/mcd_default.conf")
+    if os.path.exists(mcd_path):
+        with open(mcd_path, "r", encoding="utf-8") as f:
+            mcd_text = f.read()
+        mcd_text = re.sub(r'"global_swappiness"\s*:\s*\d+', '"global_swappiness": 80', mcd_text)
+        mcd_text = re.sub(r'"more_memory_swappiness"\s*:\s*\d+', '"more_memory_swappiness": 80', mcd_text)
+        with open(mcd_path, "w", encoding="utf-8") as f:
+            f.write(mcd_text)
+        log("  Tuned system_ext/etc/mcd_default.conf (global_swappiness=80).")
+
+    cam_rc_path = os.path.join(TARGET, "system_ext/etc/init/init.xiaomi.cammsger.rc")
+    if os.path.exists(cam_rc_path):
+        with open(cam_rc_path, "r", encoding="utf-8") as f:
+            crc = f.read()
+        crc = re.sub(r'(on property:sys\.camera\.mind\.dropcache=\*\n)[ \t]*write /proc/sys/vm/drop_caches[^\n]*', r'\1    # disabled for Daisy UI cache retention', crc)
+        crc = re.sub(r'(on property:sys\.camera\.mind\.swappiness=\*\n)[ \t]*write /proc/sys/vm/swappiness[^\n]*', r'\1    # disabled for Daisy zRAM stability', crc)
+        with open(cam_rc_path, "w", encoding="utf-8") as f:
+            f.write(crc)
+        log("  Patched init.xiaomi.cammsger.rc to stop drop_caches & swappiness resets.")
 
     log("Applying OxygenOS 15 speed & smoothness properties in build.prop...")
     bp_path = os.path.join(TARGET, "system/build.prop")
@@ -2837,9 +2933,9 @@ exit 0
 dalvik.vm.heapstartsize=8m
 dalvik.vm.heapgrowthlimit=192m
 dalvik.vm.heapsize=384m
-dalvik.vm.heaptargetutilization=0.75
-dalvik.vm.heapminfree=2m
-dalvik.vm.heapmaxfree=8m
+dalvik.vm.heaptargetutilization=0.65
+dalvik.vm.heapminfree=4m
+dalvik.vm.heapmaxfree=16m
 debug.renderengine.backend=skiagl
 debug.sf.disable_client_composition_cache=0
 debug.sf.enable_layer_caching=1
@@ -4886,8 +4982,9 @@ def update_init_rc_bpf():
     text = re.sub(r"on property:apexd\.status=ready\n(?:[ \t]+[^\n]*\n)*", "", text)
     text = re.sub(r"on property:sys\.boot_completed=1\n[ \t]*exec_background - root root -- /system/bin/sh /system/bin/daisy_init_defaults\.sh\n*", "", text)
     text = re.sub(r"service daisy_init /system/bin/sh /system/bin/daisy_init_defaults\.sh\n(?:[ \t]+[^\n]*\n)*", "", text)
-    text = re.sub(r"on property:sys\.boot_completed=1\n[ \t]*start daisy_init\n*", "", text)
-    text = re.sub(r"on boot\n[ \t]*# Native C\+\+ init writes for SDM625[^\n]*\n(?:[ \t]+[^\n]*\n)*", "", text)
+    text = re.sub(r"on property:sys\.boot_completed=1\n(?:[ \t]+write /proc/sys/vm/[^\n]*\n)*[ \t]*start daisy_init\n*", "", text)
+    text = re.sub(r"on property:vendor\.post_boot\.parsed=1\n(?:[ \t]+[^ \t\n][^\n]*\n)*\n*", "", text)
+    text = re.sub(r"on boot\n[ \t]*# Native C\+\+ init writes for SDM625[^\n]*\n(?:[ \t]+[^ \t\n][^\n]*\n)*\n*", "", text)
     text = re.sub(r"on boot\n[ \t]*start daisy_init\n*", "", text)
 
     # Add single comprehensive APEX overlay triggers and boot defaults
@@ -4914,26 +5011,79 @@ service daisy_init /system/bin/sh /system/bin/daisy_init_defaults.sh
     seclabel u:r:init:s0
 
 on boot
-    # Native C++ init writes for SDM625 CPU/GPU/eMMC/VM before SetupWizard draws frame 1
+    # Native C++ init writes for SDM625 CPU/GPU/eMMC/VM/SchedTune before SetupWizard draws frame 1
+    mkdir /dev/stune/top-app 0755 system system
+    chown system system /dev/stune/top-app/tasks
+    chown system system /dev/stune/top-app/cgroup.procs
+    chmod 0664 /dev/stune/top-app/tasks
+    chmod 0664 /dev/stune/top-app/cgroup.procs
+    mkdir /dev/stune/rt 0755 system system
+    chown system system /dev/stune/rt/tasks
+    chown system system /dev/stune/rt/cgroup.procs
+    chmod 0664 /dev/stune/rt/tasks
+    chmod 0664 /dev/stune/rt/cgroup.procs
+    mkdir /dev/stune/touch 0755 system system
+    chown system system /dev/stune/touch/tasks
+    chown system system /dev/stune/touch/cgroup.procs
+    chmod 0664 /dev/stune/touch/tasks
+    chmod 0664 /dev/stune/touch/cgroup.procs
+    mkdir /dev/stune/foreground_window 0755 system system
+    chown system system /dev/stune/foreground_window/tasks
+    chown system system /dev/stune/foreground_window/cgroup.procs
+    chmod 0664 /dev/stune/foreground_window/tasks
+    chmod 0664 /dev/stune/foreground_window/cgroup.procs
+    mkdir /dev/stune/foreground 0755 system system
+    chown system system /dev/stune/foreground/tasks
+    chown system system /dev/stune/foreground/cgroup.procs
+    chmod 0664 /dev/stune/foreground/tasks
+    chmod 0664 /dev/stune/foreground/cgroup.procs
+    mkdir /dev/stune/background 0755 system system
+    chown system system /dev/stune/background/tasks
+    chown system system /dev/stune/background/cgroup.procs
+    chmod 0664 /dev/stune/background/tasks
+    chmod 0664 /dev/stune/background/cgroup.procs
+    write /dev/stune/top-app/schedtune.boost 15
+    write /dev/stune/top-app/schedtune.prefer_idle 1
+    write /dev/stune/rt/schedtune.boost 20
+    write /dev/stune/rt/schedtune.prefer_idle 1
+    write /dev/stune/touch/schedtune.boost 20
+    write /dev/stune/touch/schedtune.prefer_idle 1
+    write /dev/stune/foreground_window/schedtune.boost 10
+    write /dev/stune/foreground_window/schedtune.prefer_idle 1
+    write /dev/stune/foreground/schedtune.boost 5
+    write /dev/stune/foreground/schedtune.prefer_idle 1
+    write /dev/stune/background/schedtune.boost 0
+    write /dev/stune/background/schedtune.prefer_idle 0
+    write /dev/cpuctl/top-app/cpu.shares 20480
+    write /dev/cpuctl/touch/cpu.shares 15360
+    write /dev/cpuctl/display/cpu.shares 15360
+    write /dev/cpuctl/foreground_window/cpu.shares 12288
+    write /dev/cpuctl/foreground/cpu.shares 8192
+    write /dev/cpuctl/rt/cpu.shares 10240
+    write /dev/cpuctl/system-background/cpu.shares 1024
+    write /dev/cpuctl/background/cpu.shares 512
+    write /dev/cpuctl/dex2oat/cpu.shares 512
     write /sys/block/mmcblk0/queue/scheduler noop
     write /sys/block/mmcblk0/queue/read_ahead_kb 128
+    write /sys/block/mmcblk0/queue/nr_requests 256
     write /sys/block/mmcblk0/queue/add_random 0
     write /sys/block/mmcblk0/queue/iostats 0
     write /sys/block/mmcblk0/queue/rq_affinity 2
-    write /proc/sys/vm/swappiness 60
+    write /proc/sys/vm/swappiness 80
     write /proc/sys/vm/page-cluster 0
-    write /proc/sys/vm/vfs_cache_pressure 90
-    write /proc/sys/vm/extra_free_kbytes 36864
+    write /proc/sys/vm/vfs_cache_pressure 60
+    write /proc/sys/vm/extra_free_kbytes 32768
     write /proc/sys/vm/min_free_kbytes 16384
     write /proc/sys/vm/dirty_background_ratio 5
     write /proc/sys/vm/dirty_ratio 15
-    write /proc/sys/kernel/sched_upmigrate 75
-    write /proc/sys/kernel/sched_downmigrate 60
+    write /proc/sys/vm/stat_interval 10
+    write /proc/sys/kernel/sched_upmigrate 70
+    write /proc/sys/kernel/sched_downmigrate 55
     write /proc/sys/kernel/sched_autogroup_enabled 1
     write /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq 1804800
-    write /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load 75
-    write /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 500
-    write /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 5000
+    write /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load 70
+    write /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 250
+    write /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 15000
     write /sys/devices/system/cpu/cpufreq/schedutil/iowait_boost_enable 1
     write /dev/cpuset/background/cpus 0-1
     write /dev/cpuset/system-background/cpus 0-2
@@ -4941,21 +5091,53 @@ on boot
     write /dev/cpuset/foreground/cpus 0-7
     write /dev/cpuset/top-app/cpus 0-7
     write /sys/module/cpu_boost/parameters/input_boost_freq "0:1804800 1:1804800 2:1804800 3:1804800 4:1804800 5:1804800 6:1804800 7:1804800"
-    write /sys/module/cpu_boost/parameters/input_boost_ms 150
+    write /sys/module/cpu_boost/parameters/input_boost_ms 100
     write /sys/module/cpu_boost/parameters/sched_boost_on_input 1
     write /sys/class/kgsl/kgsl-3d0/devfreq/governor msm-adreno-tz
     write /sys/class/kgsl/kgsl-3d0/devfreq/polling_interval 10
-    write /sys/class/kgsl/kgsl-3d0/idle_timer 120
+    write /sys/class/kgsl/kgsl-3d0/idle_timer 80
     write /sys/class/kgsl/kgsl-3d0/bus_split 1
     write /sys/class/kgsl/kgsl-3d0/hwcg 1
     write /sys/class/kgsl/kgsl-3d0/preemption 1
     write /sys/class/kgsl/kgsl-3d0/max_pwrlevel 0
     write /sys/class/kgsl/kgsl-3d0/min_pwrlevel 6
-    write /sys/class/kgsl/kgsl-3d0/default_pwrlevel 4
+    write /sys/class/kgsl/kgsl-3d0/default_pwrlevel 5
+    setprop persist.sys.sf.color_saturation 1.18
+    write /proc/sys/net/ipv4/tcp_fastopen 3
+    write /proc/sys/net/ipv4/tcp_tw_reuse 1
+    write /proc/sys/net/ipv4/tcp_low_latency 1
+    write /proc/sys/net/ipv4/tcp_ecn 1
+    write /proc/sys/net/ipv4/tcp_slow_start_after_idle 0
+    write /proc/sys/net/ipv4/tcp_no_metrics_save 1
+    write /proc/sys/net/ipv4/tcp_fin_timeout 15
+    write /proc/sys/net/core/netdev_max_backlog 2500
+    write /proc/sys/net/ipv4/tcp_max_syn_backlog 2048
+    write /proc/sys/net/core/rmem_max 4194304
+    write /proc/sys/net/core/wmem_max 4194304
+    write /sys/class/graphics/fb0/idle_time 60
+
+on property:vendor.post_boot.parsed=1
+    write /sys/block/mmcblk0/queue/read_ahead_kb 128
+    write /sys/block/mmcblk0/queue/nr_requests 256
+    write /proc/sys/vm/swappiness 80
+    write /proc/sys/vm/vfs_cache_pressure 60
+    write /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq 1804800
+    write /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load 70
+    write /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 250
+    write /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 15000
+    write /sys/module/cpu_boost/parameters/input_boost_ms 100
+    write /sys/class/kgsl/kgsl-3d0/min_pwrlevel 6
+    write /sys/class/kgsl/kgsl-3d0/default_pwrlevel 5
+    write /sys/class/kgsl/kgsl-3d0/idle_timer 80
+    write /proc/sys/net/ipv4/tcp_fastopen 3
+    write /proc/sys/net/ipv4/tcp_tw_reuse 1
+    write /proc/sys/net/ipv4/tcp_low_latency 1
+    write /proc/sys/net/ipv4/tcp_slow_start_after_idle 0
+    start daisy_init
 
 on property:sys.boot_completed=1
-    write /proc/sys/vm/swappiness 60
-    write /proc/sys/vm/vfs_cache_pressure 90
+    write /proc/sys/vm/swappiness 80
+    write /proc/sys/vm/vfs_cache_pressure 60
     start daisy_init
 """
     text += apex_overlay_triggers

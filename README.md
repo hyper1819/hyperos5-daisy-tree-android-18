@@ -3,7 +3,7 @@
 **Author & Lead Maintainer:** [Riajul (`hyper1819`)](https://github.com/hyper1819)  
 **Target Hardware:** Xiaomi Mi A2 Lite (`daisy` / `daisy_sprout`, Qualcomm MSM8953 Snapdragon 625)  
 **Kernel:** `Linux 4.9.337-Zero+` (`Ubuntu Clang 18.1.3`, `#7 SMP PREEMPT`, EROFS + BPF + KernelSU + OrangeFox permanent recovery)
-**Release Package:** `HyperOS-5.0.8-Android18-daisy-v42-Release.zip` (`2,307 MB`)
+**Release Package:** `HyperOS-5.0.8-Android18-daisy-v43-Release.zip` (`2,307 MB`)
 **System Image:** Single-partition SAR `EROFS` (`-zlz4hc,12`), `0` unlabeled inodes (`7,249` audited)
 
 ---
@@ -87,12 +87,15 @@ hyperos5-daisy-tree-android-18/
    - Bridged `ConnectivityService` / `LocalNetEventListener` (`BPF_MAP_TYPE_RINGBUF`, unsupported on Linux 4.9) cleanly across `services.jar`, `service-connectivity.jar`, `libservice-connectivity.so`, `init.rc`, and a static AArch64 `bpf_pin_aliases` binary performing `MS_BIND` mounts over `/apex/com.android.tethering` while leaving the Mainline APEX untouched on disk.
 2. **Legacy Vendor (`msm8953` Android 9/10) HAL Compatibility**
    - Built fallback shims in `libui.so` (32/64-bit Gralloc Mapper 2.x/3.x), SurfaceFlinger `CONFIG_GROUP` handling, Keymaster 3.0 SPL patch alignment (`android.hardware.keymaster@3.0-impl-qti.so`), Perflock unsupported sysctl cleanup (`perfboostsconfig.xml`), and VNDK 29–34 VINTF matrices.
-3. **HyperOS 5 (Android 18 UI / v42) Global SystemUI, WebView, AutoDensity & Speed Fixes**
+3. **HyperOS 5 (Android 18 UI / v43) Global SystemUI, WebView, AutoDensity, SchedTune & Smoothness Fixes**
    - Global `daisy_global` / `US` / `global` cust configuration with Global Xiaomi Account (`com.xiaomi.account`), `XiaomiServiceFrameworkGlobal`, `MIUICloudServiceGlobal`, `MIUIThemeManagerGlobal` (preserving Chinese theme icon packs in `precust_theme`), `MIUIFileExplorerGlobal`, `MediaViewerGlobal`, and `MIUIGalleryGlobal` (Via and Google Files removed; Chrome default browser; Home Screen Chrome search widget disabled cleanly in `MiuiHome`).
    - Fixed Google Sign-in `WebView` crash (`webview.apk` ABI flags), `MiuiMms` `"Version error"` (`RegionCheckActivity` bypass), and `Provision` completion.
    - Restored exact `420dpi` (`ro.miui.density.primaryscale=0.805906`, `secondaryscale=0.805906`) across AutoDensity MIUIX apps so Quick Panel, Permission Dialogs, and Themes fit within `1080x2280` with zero right-edge clipping.
    - Eliminated `com.android.phone` background CPU spin (`SatelliteController` ConfigUpdater polling in `telephony-common.jar` + `MiSight`/`MiSightJni` in `miui-framework.jar`), disabled looping `rkpdapp`, synchronized `arm64`/`arm` ART boot images (`boot.art` + `boot-framework-adservices.art`), and enabled SF layer caching + `speed` AOT compilation for SystemUI, Camera, FaceLock (`com.miui.face`), Settings, Contacts, and Messages.
-4. **Connectivity & Hardware Precision (`daisy`)**
+4. **v43 Performance, Touch, Connectivity, Display & Battery Pass (`daisy`)**
+   - Added full `/dev/stune` (`top-app`, `rt`, `touch`, `foreground_window`, `foreground`, `background`) and `/dev/cpuctl` shares tuning plus `on property:vendor.post_boot.parsed=1` hooks so `init.qcom.post_boot.sh` no longer reverts VM (`swappiness=80`, `vfs_cache_pressure=60`), eMMC (`read_ahead_kb=128`), `schedutil` (`up_rate_limit_us=250`, `down_rate_limit_us=15000`), or Adreno 506 `kgsl-3d0` (`min_pwrlevel=6` `216 MHz` to `max_pwrlevel=0` `725 MHz`, `idle_timer=80`) settings.
+   - Stripped `init.xiaomi.cammsger.rc` `drop_caches` and `swappiness` overrides, tuned `perfinit.conf` + `mcd_default.conf` (`swappiness=80`, `2 GB` `lz4` zRAM), increased `bg_apps_limit=24`, fixed `oneshot` `daisy_init` synchronous ART `speed` compilation, enabled low-latency TCP (`tcp_fastopen=3`, `tcp_tw_reuse=1`, `tcp_low_latency=1`, `tcp_slow_start_after_idle=0`, `net.tcp_def_init_rwnd=60`), calibrated `persist.sys.sf.color_saturation=1.18`, and tuned `windowsmgr.max_events_per_sec=240` + `0.35x` animation scales (`0.18%` Launcher jank, `105ms` SystemUI 99th percentile).
+5. **Connectivity & Hardware Precision (`daisy`)**
    - Enforced device WiFi hardware MAC on Kernel 4.9 `wcnss`/`wlan0` via patched AOSP/Common WiFi Resource Overlays (`config_wifi_connected_mac_randomization_supported=false`), tuned `schedutil` + `cpu_boost` + `kgsl-3d0` `msm-adreno-tz`, and added boot-time auto-healing for lockscreen clock formatting.
 
 ---

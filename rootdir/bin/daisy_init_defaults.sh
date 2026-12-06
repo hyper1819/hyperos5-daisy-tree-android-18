@@ -56,34 +56,91 @@ for rp in /data/adb/ksu/bin/resetprop /data/adb/ap/bin/resetprop /data/adb/magis
     fi
 done
 
-echo 60 > /proc/sys/vm/swappiness 2>/dev/null
-echo 0 > /proc/sys/vm/page-cluster 2>/dev/null
-echo 90 > /proc/sys/vm/vfs_cache_pressure 2>/dev/null
-echo 36864 > /proc/sys/vm/extra_free_kbytes 2>/dev/null
-echo 16384 > /proc/sys/vm/min_free_kbytes 2>/dev/null
-echo 5 > /proc/sys/vm/dirty_background_ratio 2>/dev/null
-echo 15 > /proc/sys/vm/dirty_ratio 2>/dev/null
+apply_daisy_tuning() {
+    echo 80 > /proc/sys/vm/swappiness 2>/dev/null
+    echo 0 > /proc/sys/vm/page-cluster 2>/dev/null
+    echo 60 > /proc/sys/vm/vfs_cache_pressure 2>/dev/null
+    echo 32768 > /proc/sys/vm/extra_free_kbytes 2>/dev/null
+    echo 16384 > /proc/sys/vm/min_free_kbytes 2>/dev/null
+    echo 5 > /proc/sys/vm/dirty_background_ratio 2>/dev/null
+    echo 15 > /proc/sys/vm/dirty_ratio 2>/dev/null
+    echo 10 > /proc/sys/vm/stat_interval 2>/dev/null
 
-# Kernel scheduler & eMMC I/O tuning for smooth 60Hz UI on MSM8953
-echo noop > /sys/block/mmcblk0/queue/scheduler 2>/dev/null
-echo 128 > /sys/block/mmcblk0/queue/read_ahead_kb 2>/dev/null
-echo 0 > /sys/block/mmcblk0/queue/add_random 2>/dev/null
-echo 2 > /sys/block/mmcblk0/queue/rq_affinity 2>/dev/null
-echo 0 > /sys/block/mmcblk0/queue/iostats 2>/dev/null
-echo 75 > /proc/sys/kernel/sched_upmigrate 2>/dev/null
-echo 60 > /proc/sys/kernel/sched_downmigrate 2>/dev/null
-echo 1 > /proc/sys/kernel/sched_autogroup_enabled 2>/dev/null
-echo 1804800 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq 2>/dev/null
-echo 75 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load 2>/dev/null
-echo 500 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 2>/dev/null
-echo 5000 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 2>/dev/null
-echo 1 > /sys/devices/system/cpu/cpufreq/schedutil/iowait_boost_enable 2>/dev/null
-echo "0:1804800 1:1804800 2:1804800 3:1804800 4:1804800 5:1804800 6:1804800 7:1804800" > /sys/module/cpu_boost/parameters/input_boost_freq 2>/dev/null
-echo 150 > /sys/module/cpu_boost/parameters/input_boost_ms 2>/dev/null
-echo 1 > /sys/module/cpu_boost/parameters/sched_boost_on_input 2>/dev/null
-echo 6 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel 2>/dev/null
-echo 4 > /sys/class/kgsl/kgsl-3d0/default_pwrlevel 2>/dev/null
-echo 120 > /sys/class/kgsl/kgsl-3d0/idle_timer 2>/dev/null
+    # Kernel scheduler, SchedTune, cpuctl & eMMC I/O tuning for smooth 60Hz UI on MSM8953
+    echo noop > /sys/block/mmcblk0/queue/scheduler 2>/dev/null
+    echo 128 > /sys/block/mmcblk0/queue/read_ahead_kb 2>/dev/null
+    echo 256 > /sys/block/mmcblk0/queue/nr_requests 2>/dev/null
+    echo 0 > /sys/block/mmcblk0/queue/add_random 2>/dev/null
+    echo 2 > /sys/block/mmcblk0/queue/rq_affinity 2>/dev/null
+    echo 0 > /sys/block/mmcblk0/queue/iostats 2>/dev/null
+    echo 70 > /proc/sys/kernel/sched_upmigrate 2>/dev/null
+    echo 55 > /proc/sys/kernel/sched_downmigrate 2>/dev/null
+    echo 1 > /proc/sys/kernel/sched_autogroup_enabled 2>/dev/null
+    echo 1804800 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq 2>/dev/null
+    echo 70 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load 2>/dev/null
+    echo 250 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 2>/dev/null
+    echo 15000 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 2>/dev/null
+    echo 1 > /sys/devices/system/cpu/cpufreq/schedutil/iowait_boost_enable 2>/dev/null
+    echo "0:1804800 1:1804800 2:1804800 3:1804800 4:1804800 5:1804800 6:1804800 7:1804800" > /sys/module/cpu_boost/parameters/input_boost_freq 2>/dev/null
+    echo 100 > /sys/module/cpu_boost/parameters/input_boost_ms 2>/dev/null
+    echo 1 > /sys/module/cpu_boost/parameters/sched_boost_on_input 2>/dev/null
+
+    # Ensure SchedTune groups exist & boost foreground/UI/touch responsiveness
+    if [ -d /dev/stune ]; then
+        for g in top-app rt touch foreground_window foreground background; do
+            mkdir -p "/dev/stune/$g" 2>/dev/null
+            chown system:system "/dev/stune/$g" "/dev/stune/$g/tasks" "/dev/stune/$g/cgroup.procs" 2>/dev/null
+            chmod 0664 "/dev/stune/$g/tasks" "/dev/stune/$g/cgroup.procs" 2>/dev/null
+        done
+        echo 15 > /dev/stune/top-app/schedtune.boost 2>/dev/null
+        echo 1 > /dev/stune/top-app/schedtune.prefer_idle 2>/dev/null
+        echo 20 > /dev/stune/rt/schedtune.boost 2>/dev/null
+        echo 1 > /dev/stune/rt/schedtune.prefer_idle 2>/dev/null
+        echo 20 > /dev/stune/touch/schedtune.boost 2>/dev/null
+        echo 1 > /dev/stune/touch/schedtune.prefer_idle 2>/dev/null
+        echo 10 > /dev/stune/foreground_window/schedtune.boost 2>/dev/null
+        echo 1 > /dev/stune/foreground_window/schedtune.prefer_idle 2>/dev/null
+        echo 5 > /dev/stune/foreground/schedtune.boost 2>/dev/null
+        echo 1 > /dev/stune/foreground/schedtune.prefer_idle 2>/dev/null
+        echo 0 > /dev/stune/background/schedtune.boost 2>/dev/null
+        echo 0 > /dev/stune/background/schedtune.prefer_idle 2>/dev/null
+    fi
+    echo 20480 > /dev/cpuctl/top-app/cpu.shares 2>/dev/null
+    echo 15360 > /dev/cpuctl/touch/cpu.shares 2>/dev/null
+    echo 15360 > /dev/cpuctl/display/cpu.shares 2>/dev/null
+    echo 12288 > /dev/cpuctl/foreground_window/cpu.shares 2>/dev/null
+    echo 8192 > /dev/cpuctl/foreground/cpu.shares 2>/dev/null
+    echo 10240 > /dev/cpuctl/rt/cpu.shares 2>/dev/null
+    echo 1024 > /dev/cpuctl/system-background/cpu.shares 2>/dev/null
+    echo 512 > /dev/cpuctl/background/cpu.shares 2>/dev/null
+    echo 512 > /dev/cpuctl/dex2oat/cpu.shares 2>/dev/null
+
+    # Adreno 506 GPU: 216MHz responsive floor up to 725MHz peak performance
+    echo msm-adreno-tz > /sys/class/kgsl/kgsl-3d0/devfreq/governor 2>/dev/null
+    echo 6 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel 2>/dev/null
+    echo 5 > /sys/class/kgsl/kgsl-3d0/default_pwrlevel 2>/dev/null
+    echo 0 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel 2>/dev/null
+    echo 80 > /sys/class/kgsl/kgsl-3d0/idle_timer 2>/dev/null
+    echo 1 > /sys/class/kgsl/kgsl-3d0/bus_split 2>/dev/null
+    echo 1 > /sys/class/kgsl/kgsl-3d0/hwcg 2>/dev/null
+    echo 1 > /sys/class/kgsl/kgsl-3d0/preemption 2>/dev/null
+
+    # Low-latency TCP / Wi-Fi / LTE stack tuning
+    echo 3 > /proc/sys/net/ipv4/tcp_fastopen 2>/dev/null
+    echo 1 > /proc/sys/net/ipv4/tcp_tw_reuse 2>/dev/null
+    echo 1 > /proc/sys/net/ipv4/tcp_low_latency 2>/dev/null
+    echo 1 > /proc/sys/net/ipv4/tcp_ecn 2>/dev/null
+    echo 0 > /proc/sys/net/ipv4/tcp_slow_start_after_idle 2>/dev/null
+    echo 1 > /proc/sys/net/ipv4/tcp_no_metrics_save 2>/dev/null
+    echo 15 > /proc/sys/net/ipv4/tcp_fin_timeout 2>/dev/null
+    echo 2500 > /proc/sys/net/core/netdev_max_backlog 2>/dev/null
+    echo 2048 > /proc/sys/net/ipv4/tcp_max_syn_backlog 2>/dev/null
+    echo 4194304 > /proc/sys/net/core/rmem_max 2>/dev/null
+    echo 4194304 > /proc/sys/net/core/wmem_max 2>/dev/null
+    setprop persist.sys.sf.color_saturation 1.18 2>/dev/null
+    echo 60 > /sys/class/graphics/fb0/idle_time 2>/dev/null
+}
+apply_daisy_tuning
 
 # Ensure 2GB ZRAM (lz4) for maximum background app retention & lag-free foreground
 if [ -b /dev/block/zram0 ]; then
@@ -99,7 +156,7 @@ if [ -b /dev/block/zram0 ]; then
 fi
 
 # 2. One-time Settings/PM setup (runs synchronously so oneshot init doesn't kill subshell)
-MARKER=/data/system/daisy_v42_init_done
+MARKER=/data/system/daisy_v43_init_done
 if [ ! -f "$MARKER" ]; then
     pm uninstall --user 0 mark.via.gp >/dev/null 2>&1
     pm uninstall --user 0 com.google.android.apps.nbu.files >/dev/null 2>&1
@@ -152,8 +209,8 @@ if [ ! -f "$MARKER" ]; then
     # LMKD PSI alignment (do not let device_config disable heaviest-task kill)
     device_config put lmkd_native use_psi true >/dev/null 2>&1
     device_config put lmkd_native kill_heaviest_task true >/dev/null 2>&1
-    device_config put lmkd_native thrashing_limit_critical 60 >/dev/null 2>&1
-    device_config put lmkd_native swap_free_low_percentage 15 >/dev/null 2>&1
+    device_config put lmkd_native thrashing_limit_critical 80 >/dev/null 2>&1
+    device_config put lmkd_native swap_free_low_percentage 10 >/dev/null 2>&1
     settings put system screen_brightness_mode 0 >/dev/null 2>&1
     settings put system screen_brightness 128 >/dev/null 2>&1
     settings put system haptic_feedback_enabled 1 >/dev/null 2>&1
@@ -163,9 +220,9 @@ if [ ! -f "$MARKER" ]; then
     settings put system advanced_textures 0 >/dev/null 2>&1
     settings put secure advanced_textures 0 >/dev/null 2>&1
     settings put global advanced_textures 0 >/dev/null 2>&1
-    settings put global transition_animation_scale 0.5 >/dev/null 2>&1
-    settings put global window_animation_scale 0.5 >/dev/null 2>&1
-    settings put global animator_duration_scale 0.5 >/dev/null 2>&1
+    settings put global transition_animation_scale 0.35 >/dev/null 2>&1
+    settings put global window_animation_scale 0.35 >/dev/null 2>&1
+    settings put global animator_duration_scale 0.35 >/dev/null 2>&1
     settings put system miui_home_animation_rate 2 >/dev/null 2>&1
     settings put global development_settings_enabled 0 >/dev/null 2>&1
     settings put secure user_setup_complete 1 >/dev/null 2>&1
@@ -173,17 +230,16 @@ if [ ! -f "$MARKER" ]; then
     mkdir -p /data/system 2>/dev/null
     touch "$MARKER" 2>/dev/null
 elif dumpsys package com.android.systemui 2>/dev/null | grep -q "run-from-apk"; then
-    rm -f /data/system/.v42_art_compiled 2>/dev/null
+    rm -f /data/system/.v43_art_compiled 2>/dev/null
 fi
-if [ ! -f /data/system/.v42_art_compiled ]; then
-    (
-        for p in com.android.systemui miui.systemui.plugin com.miui.home com.miui.face com.android.permissioncontroller com.android.server.telecomui com.android.phone com.miui.aod com.android.camera com.android.settings com.android.contacts com.android.mms com.android.incallui com.android.thememanager; do
-            cmd package compile -m speed "$p" >/dev/null 2>&1
-        done
-        for p in com.android.deskclock com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview; do
-            cmd package compile -m speed-profile "$p" >/dev/null 2>&1
-        done
-        touch /data/system/.v42_art_compiled 2>/dev/null
-    ) &
+if [ ! -f /data/system/.v43_art_compiled ]; then
+    for p in com.android.systemui miui.systemui.plugin com.miui.home com.miui.face com.android.permissioncontroller com.android.server.telecomui com.android.phone com.miui.aod com.android.camera com.android.settings com.android.contacts com.android.mms com.android.incallui com.android.thememanager; do
+        cmd package compile -m speed "$p" >/dev/null 2>&1
+    done
+    for p in com.android.deskclock com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview; do
+        cmd package compile -m speed-profile "$p" >/dev/null 2>&1
+    done
+    touch /data/system/.v43_art_compiled 2>/dev/null
 fi
+apply_daisy_tuning
 exit 0
