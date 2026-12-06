@@ -1,4 +1,4 @@
-# HyperOS 4 (Android 17) Port Architecture & Engineering Fixes (`daisy`)
+# HyperOS 5 (Android 18 UI / v42) Port Architecture & Engineering Fixes (`daisy`)
 
 **Author:** Riajul (`Riajul18-19`)
 
@@ -43,7 +43,19 @@ All runtime fixes below are implemented reproducibly in `scripts/build_release.p
   - Switched `pm.dexopt.first-boot=verify`, `pm.dexopt.boot-after-ota=verify`, and offloaded `dalvik.vm.dex2oat-cpu-set=4,5,6,7` so UI/SetupWizard cores `0-3` remain responsive.
   - Applied native `init.rc` `on boot` sysfs writes for `mmcblk0`, VM/zRAM, cpusets, `cpu_boost`, and `kgsl-3d0` before first frame, and guarded one-time `pm grant`/`appops` calls behind `persist.daisy.perms_v26`.
 
-## 4. Verification Discipline
+## 4. v42 UI Scaling, WebView, Telephony CPU & App Speed Fixes
+- **AutoDensity `420dpi` Fix**:
+  - `daisy` panel skewed `xdpi`/`ydpi` (`mPPI=457.19`) caused MIUI AutoDensity (`1.2408x`) to force `521dpi` and clip Quick Panel, Permission Dialogs, and Themes on the right edge (`Requested w=1271 > 1080`). Set `ro.miui.density.primaryscale=0.805906` and `ro.miui.density.secondaryscale=0.805906` (`1.24084 * 0.805906 = 1.0`) for crisp native `420dpi` across all MIUIX apps.
+- **Google Sign-in WebView Fix**:
+  - Cleared `multiArch` & `use32bitAbi` flags in `webview.apk` (`WebView 150.0.7871.63`) so `MinuteMaidActivity` and all webview sign-in flows render cleanly.
+- **Messaging & Provisioning**:
+  - Patched `MiuiMms.apk` to bypass `RegionCheckActivity` ("Version error") and `Provision.apk` to finish cleanly without missing setup wizard hooks.
+- **Telephony & MiSight CPU Spin Elimination + ART Sync**:
+  - Short-circuited `SatelliteController.*ViaConfigupdater` polling in `telephony-common.jar` and `MiSightImpl.sendEvent` / `MiSight.sendEvent` in `miui-framework.jar`, disabled looping `com.android.rkpdapp` (`remote_provisioning.enable_rkpd=false`), and recompiled matching `arm64`/`arm` `boot.art` + `boot-framework-adservices.art` boot images (zero `dex2oat` mismatch fallback).
+- **Camera, FaceLock, Launcher & App Compatibility (`<18` + `18`)**:
+  - Disabled Chrome search widget in `MiuiHome.apk` (`classes.dex`), enabled SurfaceFlinger layer caching, pre-compiled `com.miui.face`, `com.android.camera`, `com.android.settings`, `com.android.contacts`, `com.android.mms`, `com.android.server.telecomui`, `com.android.systemui`, and `miui.systemui.plugin` with `-m speed`, and verified installation of legacy (`targetSdk 24`–`34`) through Android 18 (`targetSdk 37`) APKs.
+
+## 5. Verification Discipline
 - Every patched APK keeps original signing intact where required and passes `zipfile.ZipFile(apk).testzip() is None`.
 - Every modified `.dex` file undergoes full header, SHA-1, Adler32, bounds, and strict UTF-16 `string_ids` ordering validation (`verify_dex_bytes()`).
-- Output `system.img` is audited end-to-end with `fsck.erofs` (0 errors) and `dump.erofs` (9,524 inodes, 0 unlabeled SELinux files).
+- Output `system.img` is audited end-to-end with `fsck.erofs` (0 errors) and `dump.erofs` (7,249 inodes, 0 unlabeled SELinux files).

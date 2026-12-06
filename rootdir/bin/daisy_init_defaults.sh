@@ -51,7 +51,7 @@ for rp in /data/adb/ksu/bin/resetprop /data/adb/ap/bin/resetprop /data/adb/magis
         "$rp" -n ro.vendor.build.type user 2>/dev/null
         "$rp" -n ro.odm.build.type user 2>/dev/null
         "$rp" -n ro.vendor_dlkm.build.type user 2>/dev/null
-        "$rp" -n ro.bootimage.build.version.incremental OS4.0.8.0.XBLCNXM 2>/dev/null
+        "$rp" -n ro.bootimage.build.version.incremental OS5.0.8.0.XBNMIXM 2>/dev/null
         break
     fi
 done
@@ -99,10 +99,11 @@ if [ -b /dev/block/zram0 ]; then
 fi
 
 # 2. One-time Settings/PM setup (runs synchronously so oneshot init doesn't kill subshell)
-MARKER=/data/system/daisy_v41_init_done
+MARKER=/data/system/daisy_v42_init_done
 if [ ! -f "$MARKER" ]; then
     pm uninstall --user 0 mark.via.gp >/dev/null 2>&1
     pm uninstall --user 0 com.google.android.apps.nbu.files >/dev/null 2>&1
+    pm disable-user --user 0 com.android.rkpdapp >/dev/null 2>&1
     device_config put activity_manager no_kill_cached_processes_post_boot_completed_duration_millis 15000 >/dev/null 2>&1
     # Normalize any stale 5G preferred_network_mode (e.g. 32/33) to native 2G/3G/4G (9,9)
     CUR_NET=$(settings get global preferred_network_mode 2>/dev/null)
@@ -127,6 +128,7 @@ if [ ! -f "$MARKER" ]; then
     pm enable --user 0 com.android.fileexplorer >/dev/null 2>&1
     pm enable --user 0 com.miui.gallery >/dev/null 2>&1
     pm enable --user 0 com.android.chrome >/dev/null 2>&1
+    pm enable --user 0 com.android.webview >/dev/null 2>&1
     pm enable --user 0 com.google.android.trichromelibrary >/dev/null 2>&1
     pm enable --user 0 com.google.android.gms >/dev/null 2>&1
     pm enable --user 0 com.google.android.gsf >/dev/null 2>&1
@@ -170,19 +172,18 @@ if [ ! -f "$MARKER" ]; then
     settings put global device_provisioned 1 >/dev/null 2>&1
     mkdir -p /data/system 2>/dev/null
     touch "$MARKER" 2>/dev/null
+elif dumpsys package com.android.systemui 2>/dev/null | grep -q "run-from-apk"; then
+    rm -f /data/system/.v42_art_compiled 2>/dev/null
+fi
+if [ ! -f /data/system/.v42_art_compiled ]; then
     (
-        for p in com.android.systemui miui.systemui.plugin com.miui.home com.android.settings com.android.thememanager com.miui.aod; do
+        for p in com.android.systemui miui.systemui.plugin com.miui.home com.miui.face com.android.permissioncontroller com.android.server.telecomui com.android.phone com.miui.aod com.android.camera com.android.settings com.android.contacts com.android.mms com.android.incallui com.android.thememanager; do
             cmd package compile -m speed "$p" >/dev/null 2>&1
         done
-        for p in com.android.incallui com.android.deskclock com.android.phone com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.android.camera com.miui.face com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview; do
+        for p in com.android.deskclock com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview; do
             cmd package compile -m speed-profile "$p" >/dev/null 2>&1
         done
-    ) &
-elif dumpsys package com.android.systemui 2>/dev/null | grep -q "run-from-apk"; then
-    (
-        for p in com.android.systemui miui.systemui.plugin com.android.settings; do
-            cmd package compile -m speed "$p" >/dev/null 2>&1
-        done
+        touch /data/system/.v42_art_compiled 2>/dev/null
     ) &
 fi
 exit 0

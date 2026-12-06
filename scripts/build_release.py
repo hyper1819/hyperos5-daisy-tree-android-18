@@ -17,10 +17,10 @@ TARGET = os.path.join(WORKSPACE, "daisy_target")
 SYSTEM_IMG = os.path.join(WORKSPACE, "system.img")
 BOOT_IMG = os.path.join(WORKSPACE, "boot.img")
 VENDOR_IMG = os.path.join(WORKSPACE, "vendor.img")
-FINAL_ZIP = os.path.join(WORKSPACE, "HyperOS-5-Android18-daisy-Release-Final.zip")
+FINAL_ZIP = os.path.join(WORKSPACE, "HyperOS-5.0.8-Android18-daisy-v42-Release.zip")
 ALIAS_ZIP = os.path.join(WORKSPACE, "HyperOS-5-Android18-daisy.zip")
-BUILD_REPORT = os.path.join(WORKSPACE, "v41_release_build_report.txt")
-CHANGES_MD = os.path.join(WORKSPACE, "release_v41_changes.md")
+BUILD_REPORT = os.path.join(WORKSPACE, "v42_release_build_report.txt")
+CHANGES_MD = os.path.join(WORKSPACE, "release_v42_changes.md")
 MAX_SYSTEM_SIZE = 2684354560
 
 def log(msg):
@@ -2270,6 +2270,10 @@ def update_build_prop_performance():
         'ro.kernel.android.checkjni': '0',
         'persist.vendor.cameraid.totalnum': '3',
         'remote_provisioning.strongbox.rkp_only': 'false',
+        'remote_provisioning.enable_rkpd': 'false',
+        'persist.device_config.remote_key_provisioning_native.enable_rkpd': 'false',
+        'ro.miui.density.primaryscale': '0.805906',
+        'ro.miui.density.secondaryscale': '0.805906',
         'vendor.zram.disable': '0',
         'ro.miui.ui.version.name': '5.0.0.1',
         'ro.miui.ui.version.code': '500',
@@ -2367,7 +2371,7 @@ def update_build_prop_performance():
         'ro.config.lock_wallpaper': '/system/etc/wallpaper_defaults/lock_wallpaper.jpg',
         'ro.miui.default_wallpaper': '/system/etc/wallpaper_defaults/home_wallpaper.jpg',
         'persist.sys.wallpaper_type': '1',
-        # Zero-Flicker Adreno 506 GPU / HWUI & SurfaceFlinger 60Hz Smoothness (OpenGL ES 3.2 only; disable broken 2019 Vulkan blob)
+        # Smooth Adreno 506 GPU / HWUI & SurfaceFlinger 60Hz Caching & Dirty-Region Composition
         'ro.hwui.renderer': 'skiagl',
         'debug.hwui.renderer': 'skiagl',
         'debug.renderengine.backend': 'skiagl',
@@ -2380,9 +2384,9 @@ def update_build_prop_performance():
         'debug.sf.latch_unsignaled': '1',
         'debug.sf.auto_latch_unsignaled': '1',
         'debug.sf.enable_hwc_vds': '0',
-        'debug.sf.enable_layer_caching': '0',
-        'debug.sf.disable_client_composition_cache': '1',
-        'debug.sf.predict_hwc_composition_strategy': '0',
+        'debug.sf.enable_layer_caching': '1',
+        'debug.sf.disable_client_composition_cache': '0',
+        'debug.sf.predict_hwc_composition_strategy': '1',
         'debug.sf.use_phase_offsets_as_durations': '1',
         'debug.sf.late.sf.duration': '11500000',
         'debug.sf.early.sf.duration': '13500000',
@@ -2398,24 +2402,24 @@ def update_build_prop_performance():
         'vendor.display.disable_skip_validate': '1',
         'sdm.debug.disable_skip_validate': '1',
         'debug.mdpcomp.maxlayer': '0',
-        'persist.miui.density_v2': '392',
-        'ro.sf.lcd_sec_density': '392',
+        'persist.miui.density_v2': '420',
+        'ro.sf.lcd_sec_density': '420',
         'persist.hwc.mdpcomp.enable': 'false',
         'ro.qualcomm.cabl': '0',
         'ro.vendor.display.cabl': '0',
         'ro.display.enable_pwm_switch': 'false',
         'persist.sys.smartpower.display.enable': 'false',
         'persist.sys.smartpower.display_camera_fps_enable': 'false',
-        'persist.sys.hwui.enable_texture_optimize': 'false',
-        'debug.hwui.render_dirty_regions': 'false',
+        'persist.sys.hwui.enable_texture_optimize': 'true',
+        'debug.hwui.render_dirty_regions': 'true',
         'touch.pressure.scale': '0.001',
         'windowsmgr.max_events_per_sec': '150',
         'ro.min_pointer_dur': '8',
         'persist.sys.scrollingcache': '3',
-        'persist.sys.mi.prerender': 'false',
-        'persist.sys.trim_rendernode.enable': 'false',
+        'persist.sys.mi.prerender': 'true',
+        'persist.sys.trim_rendernode.enable': 'true',
         'ro.surface_flinger.use_context_priority': 'true',
-        'ro.surface_flinger.enable_layer_caching': 'false',
+        'ro.surface_flinger.enable_layer_caching': 'true',
         'ro.surface_flinger.uclamp.min': '128',
         'ro.surface_flinger.max_frame_buffer_acquired_buffers': '3',
         'ro.surface_flinger.has_wide_color_display': 'false',
@@ -2645,7 +2649,7 @@ for rp in /data/adb/ksu/bin/resetprop /data/adb/ap/bin/resetprop /data/adb/magis
         "$rp" -n ro.vendor.build.type user 2>/dev/null
         "$rp" -n ro.odm.build.type user 2>/dev/null
         "$rp" -n ro.vendor_dlkm.build.type user 2>/dev/null
-        "$rp" -n ro.bootimage.build.version.incremental OS4.0.8.0.XBLCNXM 2>/dev/null
+        "$rp" -n ro.bootimage.build.version.incremental OS5.0.8.0.XBNMIXM 2>/dev/null
         break
     fi
 done
@@ -2693,10 +2697,11 @@ if [ -b /dev/block/zram0 ]; then
 fi
 
 # 2. One-time Settings/PM setup (runs synchronously so oneshot init doesn't kill subshell)
-MARKER=/data/system/daisy_v41_init_done
+MARKER=/data/system/daisy_v42_init_done
 if [ ! -f "$MARKER" ]; then
     pm uninstall --user 0 mark.via.gp >/dev/null 2>&1
     pm uninstall --user 0 com.google.android.apps.nbu.files >/dev/null 2>&1
+    pm disable-user --user 0 com.android.rkpdapp >/dev/null 2>&1
     device_config put activity_manager no_kill_cached_processes_post_boot_completed_duration_millis 15000 >/dev/null 2>&1
     # Normalize any stale 5G preferred_network_mode (e.g. 32/33) to native 2G/3G/4G (9,9)
     CUR_NET=$(settings get global preferred_network_mode 2>/dev/null)
@@ -2721,6 +2726,7 @@ if [ ! -f "$MARKER" ]; then
     pm enable --user 0 com.android.fileexplorer >/dev/null 2>&1
     pm enable --user 0 com.miui.gallery >/dev/null 2>&1
     pm enable --user 0 com.android.chrome >/dev/null 2>&1
+    pm enable --user 0 com.android.webview >/dev/null 2>&1
     pm enable --user 0 com.google.android.trichromelibrary >/dev/null 2>&1
     pm enable --user 0 com.google.android.gms >/dev/null 2>&1
     pm enable --user 0 com.google.android.gsf >/dev/null 2>&1
@@ -2764,19 +2770,18 @@ if [ ! -f "$MARKER" ]; then
     settings put global device_provisioned 1 >/dev/null 2>&1
     mkdir -p /data/system 2>/dev/null
     touch "$MARKER" 2>/dev/null
+elif dumpsys package com.android.systemui 2>/dev/null | grep -q "run-from-apk"; then
+    rm -f /data/system/.v42_art_compiled 2>/dev/null
+fi
+if [ ! -f /data/system/.v42_art_compiled ]; then
     (
-        for p in com.android.systemui miui.systemui.plugin com.miui.home com.android.settings com.android.thememanager com.miui.aod; do
+        for p in com.android.systemui miui.systemui.plugin com.miui.home com.miui.face com.android.permissioncontroller com.android.server.telecomui com.android.phone com.miui.aod com.android.camera com.android.settings com.android.contacts com.android.mms com.android.incallui com.android.thememanager; do
             cmd package compile -m speed "$p" >/dev/null 2>&1
         done
-        for p in com.android.incallui com.android.deskclock com.android.phone com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.android.camera com.miui.face com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview; do
+        for p in com.android.deskclock com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview; do
             cmd package compile -m speed-profile "$p" >/dev/null 2>&1
         done
-    ) &
-elif dumpsys package com.android.systemui 2>/dev/null | grep -q "run-from-apk"; then
-    (
-        for p in com.android.systemui miui.systemui.plugin com.android.settings; do
-            cmd package compile -m speed "$p" >/dev/null 2>&1
-        done
+        touch /data/system/.v42_art_compiled 2>/dev/null
     ) &
 fi
 exit 0
@@ -2821,8 +2826,8 @@ exit 0
     if "dalvik.vm.heapsize=36m" in text:
         text = text.replace("dalvik.vm.heapsize=36m", "# dalvik.vm.heapsize=36m (overridden below)")
 
-    # Update composition cache (disable client composition cache to prevent Adreno 506 blank/flicker frames)
-    text = re.sub(r"debug\.sf\.disable_client_composition_cache=\d+", "debug.sf.disable_client_composition_cache=1", text)
+    # Update composition cache (enable client composition cache with UBWC off for Adreno 506 performance)
+    text = re.sub(r"debug\.sf\.disable_client_composition_cache=\d+", "debug.sf.disable_client_composition_cache=0", text)
 
     perf_marker = "# OxygenOS 15 Smoothness & Performance Tuning for Daisy"
     perf_block = """
@@ -2836,8 +2841,10 @@ dalvik.vm.heaptargetutilization=0.75
 dalvik.vm.heapminfree=2m
 dalvik.vm.heapmaxfree=8m
 debug.renderengine.backend=skiagl
-debug.sf.disable_client_composition_cache=1
-debug.sf.predict_hwc_composition_strategy=0
+debug.sf.disable_client_composition_cache=0
+debug.sf.enable_layer_caching=1
+debug.sf.predict_hwc_composition_strategy=1
+debug.hwui.render_dirty_regions=true
 debug.sf.recomputecrop=0
 ro.surface_flinger.enable_frame_rate_override=false
 debug.hwui.skia_atrace_enabled=false
@@ -3078,8 +3085,9 @@ def prune_minimal_space():
 
     for rel in [
         "system_ext/apex/com.android.art.compatible.apex",
-        "product/etc/precust_theme",
         "product/media/theme/.data/preview",
+        "product/priv-app/GmsCore/lib",
+        "product/priv-app/Phonesky/lib",
         "system/bin/simpleperf",
         "system/priv-app/DocumentsUIGoogleMiuiCn/DocumentsUIGoogleMiuiCn-hdpi.apk",
         "system/priv-app/DocumentsUIGoogleMiuiCn/DocumentsUIGoogleMiuiCn-ldpi.apk",
@@ -3098,6 +3106,35 @@ def prune_minimal_space():
             os.unlink(p)
             removed_total += sz
             log(f"  Pruned file {rel} ({sz:,} bytes)")
+
+    # Keep Chinese icon packs (.mrc + .mrm/.mra) on Themes cleanly while skipping bulky non-icon preview JPGs
+    pc_src = os.path.join(WORKSPACE, "system_extracted/product/etc/precust_theme")
+    pc_dst = os.path.join(TARGET, "product/etc/precust_theme")
+    if os.path.isdir(pc_src):
+        restored_cnt = 0
+        for r, _, fs in os.walk(pc_src):
+            for fn in fs:
+                rel_p = os.path.relpath(os.path.join(r, fn), pc_src)
+                if "/.data/preview/" in ("/" + rel_p) and "preview_icons" not in fn:
+                    continue
+                if "content/wallpaper/" in rel_p and os.path.exists(os.path.join(pc_dst, rel_p)):
+                    continue
+                dp = os.path.join(pc_dst, rel_p)
+                if not os.path.exists(dp):
+                    os.makedirs(os.path.dirname(dp), exist_ok=True)
+                    shutil.copyfile(os.path.join(r, fn), dp)
+                    os.chmod(dp, 0o644)
+                    restored_cnt += 1
+        # Drop any leftover bulky non-icon preview JPGs inside precust_theme
+        prev_dir = os.path.join(pc_dst, "theme/.data/preview")
+        if os.path.isdir(prev_dir):
+            for r, _, fs in os.walk(prev_dir):
+                for fn in fs:
+                    if "preview_icons" not in fn:
+                        fp = os.path.join(r, fn)
+                        removed_total += os.path.getsize(fp)
+                        os.unlink(fp)
+        log(f"  Preserved Chinese Theme icon packs in product/etc/precust_theme (restored {restored_cnt} files).")
 
     fsv_count = 0
     for r, _, fs in os.walk(TARGET):
@@ -3124,10 +3161,14 @@ def prune_minimal_space():
                 data = zin.read(fn)
                 if fn == "AndroidManifest.xml":
                     mb = bytearray(data)
-                    # Clear android:use32bitAbi="true" (attr name idx 25 -> val at 0x3d80)
+                    # Clear android:multiArch="true" (attr name idx 23 -> val at 0x3d6c) and
+                    # android:use32bitAbi="true" (attr name idx 25 -> val at 0x3d80) for 64-bit WebView scan
+                    ns0, name0, raw0, st0, val0 = struct.unpack_from("<5I", mb, 0x3d5c)
+                    assert name0 == 23 and (st0 >> 24) == 0x12, f"Unexpected multiArch attr in webview: {name0}, {st0:#x}"
+                    struct.pack_into("<I", mb, 0x3d6c, 0)
                     ns, name, raw, sz_type, val = struct.unpack_from("<5I", mb, 0x3d70)
-                    if name == 25 and (sz_type >> 24) == 0x12 and val == 0xffffffff:
-                        struct.pack_into("<I", mb, 0x3d80, 0)
+                    assert name == 25 and (sz_type >> 24) == 0x12, f"Unexpected use32bitAbi attr in webview: {name}, {sz_type:#x}"
+                    struct.pack_into("<I", mb, 0x3d80, 0)
                     data = bytes(mb)
                 zi = zipfile.ZipInfo(fn, item.date_time)
                 if fn.endswith((".so", ".dex", ".arsc", ".dat", ".pak", ".bin")) or "+com.android.webview+" in fn:
@@ -3396,6 +3437,14 @@ def patch_miui_home():
     patch_method(c1, 0x74ac54, False)   # isHighAnimationRate -> false (zero flagship shader/spring stutter on SDM625)
     patch_method(c1, 0x74ac98, False)   # isLowAnimationRate (code_item at 0x74ac98, body at 0x74aca8)
     patch_method(c1, 0x7c072c, True)    # DeviceConfig.isShowSystemNavTypePreferenceInMiuiSettings -> true (Home settings -> System navigation)
+    # Remove Chrome QuickSearchBar widget from home screen
+    patch_method(c1, 0x7471b8, False)   # SearchBarConfig.isSupportQuickSearchBar -> false
+    patch_method(c1, 0x7470d8, False)   # SearchBarConfig.isShowLargeSearchBar -> false
+    patch_method(c1, 0x7edc20, "void")  # SearchBarContainer.createQuickSearchBarWidgetViewIfNeed -> void
+    patch_method(c1, 0x7e5688, "void")  # QuickSearchBarViewCreateUtils.createGoogleOriginalSearchWidget -> void
+    patch_method(c1, 0x7a5218, "void")  # BaseLauncher.addQsbWidgetToSearchBarContainer -> void
+    for void_off in (0x7edc20, 0x7e5688, 0x7a5218):
+        struct.pack_into("<H", c1, void_off + 4, 0)  # outs=0 to keep DEX verifier happy
 
     # Fix Recents blank white previews on Android 17:
     # TaskSnapshotCompatVV.getTaskSnapshotInstance(I) @ 0x62acb8 (insns=50, tries=1 kept intact) -> returns android.window.TaskSnapshotManager.getInstance()
@@ -3497,6 +3546,168 @@ def patch_miui_home():
             if item.filename in ("classes.dex", "classes2.dex"):
                 verify_dex_bytes(z.read(item.filename), f"MiuiHome:{item.filename}")
     log("  MiuiHome.apk classes.dex, classes2.dex, and resources.arsc patched and verified cleanly.")
+
+
+def patch_telephony_common():
+    """Short-circuit SatelliteController ConfigUpdater polling in telephony-common.jar to stop com.android.phone CPU spin."""
+    log("[*] Patching telephony-common.jar (SatelliteController ConfigUpdater polling -> null)...")
+    jar_path = os.path.join(TARGET, "system/framework/telephony-common.jar")
+    oat_dir = os.path.join(TARGET, "system/framework/oat")
+    if os.path.exists(oat_dir):
+        shutil.rmtree(oat_dir, ignore_errors=True)
+    with open(jar_path, "rb") as f:
+        jdata = bytearray(f.read())
+    with zipfile.ZipFile(jar_path, "r") as zin:
+        info = zin.getinfo("classes.dex")
+        assert info.compress_type == zipfile.ZIP_STORED, f"Expected ZIP_STORED classes.dex in telephony-common.jar, got {info.compress_type}"
+        lfh_off = info.header_offset
+        fn_len, ex_len = struct.unpack_from("<HH", jdata, lfh_off + 26)
+        c_off = lfh_off + 30 + fn_len + ex_len
+        c_size = info.file_size
+    dex = bytearray(jdata[c_off : c_off + c_size])
+    assert dex[:4] == b"dex\n", "telephony-common.jar classes.dex offset mismatch!"
+
+    sat_targets = [
+        (0x2c8710, "6e10877400000c00"),  # isSatelliteAttachSupportedViaConfigupdater
+        (0x2c8744, "6e10877400000c00"),  # isSatelliteEmergencyMessagingSupportedViaConfigupdater
+        (0x2c8778, "6e10877400000c00"),  # isSatelliteEntitlementSupportedViaConfigupdater
+        (0x2c8850, "6e10877400000c00"),  # getCarrierRoamingNtnConnectTypeViaConfigUpdater
+        (0x2c888c, "6e10877403000c00"),  # getCarrierSatelliteDataSupportedModeViaConfigUpdater
+        (0x2c88f4, "7110090e04000a00"),  # getNtnConnectTypeViaConfigupdater
+    ]
+    ret_null = bytes.fromhex("12001100")
+    for m_off, exp_prefix in sat_targets:
+        isz = struct.unpack_from("<I", dex, m_off + 12)[0]
+        cur = dex[m_off + 16 : m_off + 24]
+        assert cur == bytes.fromhex(exp_prefix) or cur[:4] == ret_null, (
+            f"Unexpected SatelliteController bytes @ 0x{m_off:x}: {cur.hex()}"
+        )
+        struct.pack_into("<HI", dex, m_off + 4, 0, 0)  # outs=0, debug_info_off=0
+        dex[m_off + 16 : m_off + 16 + isz * 2] = ret_null + b"\x00" * ((isz - 2) * 2)
+
+    dex[12:32] = hashlib.sha1(dex[32:]).digest()
+    struct.pack_into("<I", dex, 8, zlib.adler32(dex[12:]) & 0xffffffff)
+    crc = zlib.crc32(dex) & 0xffffffff
+    jdata[c_off : c_off + c_size] = dex
+    struct.pack_into("<I", jdata, lfh_off + 14, crc)
+    eocd_pos = jdata.rfind(b"PK\x05\x06")
+    cd_sz = struct.unpack_from("<I", jdata, eocd_pos + 12)[0]
+    cd_start = struct.unpack_from("<I", jdata, eocd_pos + 16)[0]
+    pos = cd_start
+    found = False
+    while pos < cd_start + cd_sz:
+        assert jdata[pos : pos + 4] == b"PK\x01\x02"
+        nlen, xlen, clen = struct.unpack_from("<HHH", jdata, pos + 28)
+        if jdata[pos + 46 : pos + 46 + nlen] == b"classes.dex":
+            struct.pack_into("<I", jdata, pos + 16, crc)
+            found = True
+            break
+        pos += 46 + nlen + xlen + clen
+    assert found, "Missing classes.dex CD entry in telephony-common.jar!"
+    with open(jar_path, "wb") as f:
+        f.write(jdata)
+    os.chmod(jar_path, 0o644)
+    with zipfile.ZipFile(jar_path, "r") as z:
+        assert z.testzip() is None, "telephony-common.jar testzip failed!"
+        verify_dex_bytes(z.read("classes.dex"), "telephony-common.jar:classes.dex")
+    log("  telephony-common.jar SatelliteController patched cleanly.")
+
+
+def patch_miui_mms_and_provision():
+    """Bypass RegionCheckActivity ('Version error') in MiuiMms and fix Provision crash when SetupWizard is absent."""
+    log("[*] Patching MiuiMms.apk (fix Messaging Version error) and Provision.apk (fresh setup flow)...")
+
+    # 1. MiuiMms.apk (source from pandora_product/product.img)
+    mms_dir = os.path.join(TARGET, "product/priv-app/MiuiMms")
+    mms_apk = os.path.join(mms_dir, "MiuiMms.apk")
+    mms_oat = os.path.join(mms_dir, "oat")
+    if os.path.exists(mms_oat):
+        shutil.rmtree(mms_oat, ignore_errors=True)
+    prod_img = os.path.join(WORKSPACE, "pandora_product/product.img")
+    mms_raw = mms_apk + ".src_tmp"
+    with open(mms_raw, "wb") as out:
+        subprocess.check_call(
+            ["dump.erofs", "--cat", "--path=/priv-app/MiuiMms/MiuiMms.apk", prod_img],
+            stdout=out,
+            stderr=subprocess.DEVNULL,
+        )
+    mms_tmp = mms_apk + ".patched_tmp"
+    with zipfile.ZipFile(mms_raw, "r") as zin, zipfile.ZipFile(mms_tmp, "w") as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "classes.dex":
+                d = bytearray(data)
+                assert d[0x317db4:0x317dc0] == bytes.fromhex("630ddaac32db04002900e800"), (
+                    f"Unexpected MiuiMms MmsApp$j bytes: {d[0x317db4:0x317dc0].hex()}"
+                )
+                d[0x317db8:0x317dbc] = bytes.fromhex("28040000")  # goto +0x04 (skip RegionCheckActivity)
+                d[12:32] = hashlib.sha1(d[32:]).digest()
+                d[8:12] = struct.pack("<I", zlib.adler32(d[12:]) & 0xffffffff)
+                data = bytes(d)
+            zi = zipfile.ZipInfo(item.filename, item.date_time)
+            if item.filename.endswith((".dex", ".arsc", ".so")):
+                zi.compress_type = zipfile.ZIP_STORED
+            else:
+                zi.compress_type = item.compress_type
+            zout.writestr(zi, data)
+    os.remove(mms_raw)
+    os.replace(mms_tmp, mms_apk)
+    sign_apk_v2(mms_apk, store_dex=True)
+    os.chmod(mms_apk, 0o644)
+    with zipfile.ZipFile(mms_apk, "r") as z:
+        assert z.testzip() is None, "MiuiMms.apk testzip failed!"
+        verify_dex_bytes(z.read("classes.dex"), "MiuiMms:classes.dex")
+    log("  MiuiMms.apk patched & v2-signed cleanly (RegionCheckActivity bypassed).")
+
+    # 2. Provision.apk (in-place patch preserving Xiaomi system key: StartupLanguageActivity completes directly)
+    prov_dir = os.path.join(TARGET, "system_ext/priv-app/Provision")
+    prov_apk = os.path.join(prov_dir, "Provision.apk")
+    prov_src = os.path.join(WORKSPACE, "pandora_extracted/system_ext/priv-app/Provision/Provision.apk")
+    prov_oat = os.path.join(prov_dir, "oat")
+    if os.path.exists(prov_oat):
+        shutil.rmtree(prov_oat, ignore_errors=True)
+    shutil.copyfile(prov_src, prov_apk)
+    with open(prov_apk, "rb") as f:
+        pdata = bytearray(f.read())
+    with zipfile.ZipFile(prov_apk, "r") as pz:
+        pinfo = pz.getinfo("classes.dex")
+        assert pinfo.compress_type == zipfile.ZIP_STORED
+        c_size = pinfo.file_size
+        lfh_off = pinfo.header_offset
+        fn_len, ex_len = struct.unpack_from("<HH", pdata, lfh_off + 26)
+        c_off = lfh_off + 30 + fn_len + ex_len
+    pdex = bytearray(pdata[c_off : c_off + c_size])
+    assert pdex[0x28fe7c:0x28fe88] == bytes.fromhex("a88812f138000a006e10e200"), (
+        f"Unexpected Provision bytes @ 0x28fe7c: {pdex[0x28fe7c:0x28fe88].hex()}"
+    )
+    pdex[0x28fe80:0x28fe84] = bytes.fromhex("280a0000")  # goto +0x0a -> setResult(-1); finish()
+    pdex[12:32] = hashlib.sha1(pdex[32:]).digest()
+    pdex[8:12] = struct.pack("<I", zlib.adler32(pdex[12:]) & 0xffffffff)
+    pcrc = zlib.crc32(pdex) & 0xffffffff
+    pdata[c_off : c_off + c_size] = pdex
+    struct.pack_into("<I", pdata, lfh_off + 14, pcrc)
+    eocd_pos = pdata.rfind(b"PK\x05\x06")
+    cd_sz = struct.unpack_from("<I", pdata, eocd_pos + 12)[0]
+    cd_start = struct.unpack_from("<I", pdata, eocd_pos + 16)[0]
+    pos = cd_start
+    cd_found = False
+    while pos < cd_start + cd_sz:
+        assert pdata[pos : pos + 4] == b"PK\x01\x02"
+        nlen, xlen, clen = struct.unpack_from("<HHH", pdata, pos + 28)
+        name = pdata[pos + 46 : pos + 46 + nlen].decode("utf-8", "ignore")
+        if name == "classes.dex":
+            struct.pack_into("<I", pdata, pos + 16, pcrc)
+            cd_found = True
+            break
+        pos += 46 + nlen + xlen + clen
+    assert cd_found, "Missing classes.dex CD entry in Provision.apk!"
+    with open(prov_apk, "wb") as f:
+        f.write(pdata)
+    os.chmod(prov_apk, 0o644)
+    with zipfile.ZipFile(prov_apk, "r") as z:
+        assert z.testzip() is None, "Provision.apk testzip failed!"
+        verify_dex_bytes(z.read("classes.dex"), "Provision:classes.dex")
+    log("  Provision.apk patched cleanly (0 missing com.android.wizard.NEXT crash).")
 
 def patch_framework_res():
     """Patch Android Easter Egg platlogo.xml inside framework-res.apk to display '18' cosmetically (Android 17 runtime preserved)."""
@@ -3748,6 +3959,20 @@ def patch_miui_framework_hiddenapi():
     struct.pack_into("<HI", dex, 0x1ceb88 + 4, 0, 0)  # outs=0, debug_info_off=0
     dex[0x1ceb88 + 16 : 0x1ceb88 + 34] = bytes.fromhex("12400f00") + b"\x00" * 14
     log("  Patched MiuiSignalStrengthUtils.getSignalBarNumber() -> 4 bars.")
+
+    # Silence MiSightImpl.sendEvent (0x259e14) & MiSight.sendEvent (0x25a090) to eliminate nativeSendEvent fail CPU/log spam
+    misight_targets = [
+        (0x259e14, "38030a0007301f00"),
+        (0x25a090, "6300dc4d38002900"),
+    ]
+    for m_off, exp_prefix in misight_targets:
+        isz = struct.unpack_from("<I", dex, m_off + 12)[0]
+        assert dex[m_off + 16 : m_off + 24] == bytes.fromhex(exp_prefix), (
+            f"Unexpected MiSight bytes @ 0x{m_off:x}: {dex[m_off+16:m_off+24].hex()}"
+        )
+        struct.pack_into("<HI", dex, m_off + 4, 0, 0)  # outs=0, debug_info_off=0
+        dex[m_off + 16 : m_off + 16 + isz * 2] = bytes.fromhex("0e00") + b"\x00" * ((isz - 1) * 2)
+    log("  Patched MiSightImpl.sendEvent & MiSight.sendEvent -> return-void.")
 
     dex[12:32] = hashlib.sha1(dex[32:]).digest()
     struct.pack_into("<I", dex, 8, zlib.adler32(dex[12:]) & 0xffffffff)
@@ -5581,6 +5806,8 @@ def main():
     clean_pandora_displayconfigs()
     update_build_prop_performance()
     patch_miui_home()
+    patch_telephony_common()
+    patch_miui_mms_and_provision()
     patch_miui_wallpaper()
     restore_miui_aod()
     patch_aod_support()

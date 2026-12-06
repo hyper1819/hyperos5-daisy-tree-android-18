@@ -2,8 +2,9 @@
 
 **Author & Lead Maintainer:** [Riajul (`hyper1819`)](https://github.com/hyper1819)  
 **Target Hardware:** Xiaomi Mi A2 Lite (`daisy` / `daisy_sprout`, Qualcomm MSM8953 Snapdragon 625)  
-**Kernel:** `Linux 4.9.337-Zero+` (`Ubuntu Clang 18.1.3`, `#7 SMP PREEMPT`, KernelSU + OrangeFox permanent recovery)  
-**System Image:** Single-partition SAR `EROFS` (`-zlz4hc,12`), `2,674,835,456` bytes (`9.08 MB` headroom inside `2,684,354,560`-byte `system_{a,b}` limit)
+**Kernel:** `Linux 4.9.337-Zero+` (`Ubuntu Clang 18.1.3`, `#7 SMP PREEMPT`, EROFS + BPF + KernelSU + OrangeFox permanent recovery)
+**Release Package:** `HyperOS-5.0.8-Android18-daisy-v42-Release.zip` (`2,307 MB`)
+**System Image:** Single-partition SAR `EROFS` (`-zlz4hc,12`), `0` unlabeled inodes (`7,249` audited)
 
 ---
 
@@ -86,9 +87,11 @@ hyperos5-daisy-tree-android-18/
    - Bridged `ConnectivityService` / `LocalNetEventListener` (`BPF_MAP_TYPE_RINGBUF`, unsupported on Linux 4.9) cleanly across `services.jar`, `service-connectivity.jar`, `libservice-connectivity.so`, `init.rc`, and a static AArch64 `bpf_pin_aliases` binary performing `MS_BIND` mounts over `/apex/com.android.tethering` while leaving the Mainline APEX untouched on disk.
 2. **Legacy Vendor (`msm8953` Android 9/10) HAL Compatibility**
    - Built fallback shims in `libui.so` (32/64-bit Gralloc Mapper 2.x/3.x), SurfaceFlinger `CONFIG_GROUP` handling, Keymaster 3.0 SPL patch alignment (`android.hardware.keymaster@3.0-impl-qti.so`), Perflock unsupported sysctl cleanup (`perfboostsconfig.xml`), and VNDK 29–34 VINTF matrices.
-3. **HyperOS 5 (Android 18) Global SystemUI, Account, Viewers & Chrome**
-   - Global `daisy_global` / `US` / `global` cust configuration with Global Xiaomi Account (`com.xiaomi.account`), `XiaomiServiceFrameworkGlobal`, `MIUICloudServiceGlobal`, `MIUIThemeManagerGlobal`, `MIUIFileExplorerGlobal`, `MediaViewerGlobal`, and `MIUIGalleryGlobal` (Via and Google Files removed; Chrome default browser).
-   - ABI-aligned `MiuiSystemUI.apk`, `MIUISystemUIPlugin.apk`, `MIUIAod.apk` (AOD toggle preserved, off by default), and `InCallUI.apk`, plus recompiled `arm64`/`arm` `boot-framework-adservices` ART boot extension images, regular `.vdex` files (avoiding Kernel 4.9 EROFS inline-symlink `EINVAL`), and `ImsSignalQualityHelper` NPE fix.
+3. **HyperOS 5 (Android 18 UI / v42) Global SystemUI, WebView, AutoDensity & Speed Fixes**
+   - Global `daisy_global` / `US` / `global` cust configuration with Global Xiaomi Account (`com.xiaomi.account`), `XiaomiServiceFrameworkGlobal`, `MIUICloudServiceGlobal`, `MIUIThemeManagerGlobal` (preserving Chinese theme icon packs in `precust_theme`), `MIUIFileExplorerGlobal`, `MediaViewerGlobal`, and `MIUIGalleryGlobal` (Via and Google Files removed; Chrome default browser; Home Screen Chrome search widget disabled cleanly in `MiuiHome`).
+   - Fixed Google Sign-in `WebView` crash (`webview.apk` ABI flags), `MiuiMms` `"Version error"` (`RegionCheckActivity` bypass), and `Provision` completion.
+   - Restored exact `420dpi` (`ro.miui.density.primaryscale=0.805906`, `secondaryscale=0.805906`) across AutoDensity MIUIX apps so Quick Panel, Permission Dialogs, and Themes fit within `1080x2280` with zero right-edge clipping.
+   - Eliminated `com.android.phone` background CPU spin (`SatelliteController` ConfigUpdater polling in `telephony-common.jar` + `MiSight`/`MiSightJni` in `miui-framework.jar`), disabled looping `rkpdapp`, synchronized `arm64`/`arm` ART boot images (`boot.art` + `boot-framework-adservices.art`), and enabled SF layer caching + `speed` AOT compilation for SystemUI, Camera, FaceLock (`com.miui.face`), Settings, Contacts, and Messages.
 4. **Connectivity & Hardware Precision (`daisy`)**
    - Enforced device WiFi hardware MAC on Kernel 4.9 `wcnss`/`wlan0` via patched AOSP/Common WiFi Resource Overlays (`config_wifi_connected_mac_randomization_supported=false`), tuned `schedutil` + `cpu_boost` + `kgsl-3d0` `msm-adreno-tz`, and added boot-time auto-healing for lockscreen clock formatting.
 
