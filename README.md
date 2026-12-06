@@ -1,9 +1,9 @@
-# HyperOS 4 (Android 17) — Xiaomi Mi A2 Lite (`daisy`) Device & Kernel Tree
+# HyperOS 5 (Android 18) — Xiaomi Mi A2 Lite (`daisy`) Device & Kernel Tree
 
-**Author & Lead Maintainer:** [Riajul (`Riajul18-19`)](https://github.com/Riajul18-19)  
+**Author & Lead Maintainer:** [Riajul (`hyper1819`)](https://github.com/hyper1819)  
 **Target Hardware:** Xiaomi Mi A2 Lite (`daisy` / `daisy_sprout`, Qualcomm MSM8953 Snapdragon 625)  
 **Kernel:** `Linux 4.9.337-Zero+` (`Ubuntu Clang 18.1.3`, `#7 SMP PREEMPT`, KernelSU + OrangeFox permanent recovery)  
-**System Image:** Single-partition SAR `EROFS` (`-zlz4hc,12`), `2,353,889,280` bytes (`180.82 MB` free inside the `2,543,493,120`-byte `system_{a,b}` hardware slot)
+**System Image:** Single-partition SAR `EROFS` (`-zlz4hc,12`), `2,674,835,456` bytes (`9.08 MB` headroom inside `2,684,354,560`-byte `system_{a,b}` limit)
 
 ---
 
@@ -24,7 +24,7 @@
 ## Repository Structure
 
 ```text
-hyperos4-daisy-tree-andoaid-17/
+hyperos5-daisy-tree-android-18/
 ├── AndroidProducts.mk              # Product lunch target (hyperos_daisy)
 ├── BoardConfig.mk                  # MSM8953 board config, EROFS limits, boot header & cmdline
 ├── device.mk                       # Device copy rules, init, VINTF & property layout
@@ -82,13 +82,13 @@ hyperos4-daisy-tree-andoaid-17/
 
 ## Core Engineering Highlights
 
-1. **Android 17 <-> Linux 4.9 eBPF & `system_server` Bring-Up**
-   - Bridged Android 17 `ConnectivityService` / `LocalNetEventListener` (`BPF_MAP_TYPE_RINGBUF`, unsupported on Linux 4.9) cleanly across `services.jar`, `service-connectivity.jar`, `libservice-connectivity.so`, `init.rc`, and a static AArch64 `bpf_pin_aliases` binary performing `MS_BIND` mounts over `/apex/com.android.tethering` while leaving the Mainline APEX untouched on disk.
+1. **Android 18 UI / API 37 Base <-> Linux 4.9 eBPF & `system_server` Bring-Up**
+   - Bridged `ConnectivityService` / `LocalNetEventListener` (`BPF_MAP_TYPE_RINGBUF`, unsupported on Linux 4.9) cleanly across `services.jar`, `service-connectivity.jar`, `libservice-connectivity.so`, `init.rc`, and a static AArch64 `bpf_pin_aliases` binary performing `MS_BIND` mounts over `/apex/com.android.tethering` while leaving the Mainline APEX untouched on disk.
 2. **Legacy Vendor (`msm8953` Android 9/10) HAL Compatibility**
-   - Built fallback shims in `libui.so` (32/64-bit Gralloc Mapper 2.x/3.x), SurfaceFlinger `CONFIG_GROUP` handling, Keymaster 3.0 SPL patch alignment (`android.hardware.keymaster@3.0-impl-qti.so`), and VNDK 29–34 VINTF matrices.
-3. **HyperOS 4 SystemUI, Lockscreen & Launcher Stability**
-   - ABI-aligned Pandora `MiuiSystemUI.apk`, `MIUISystemUIPlugin.apk`, `MIUIAod.apk`, and `InCallUI.apk` with `miui-framework.jar` `ThemeValues` hidden-API unblock (`0x02 -> 0x00`) and full UTF-16 `string_ids` / Adler32 / SHA-1 DEX verification.
-   - Tuned HWUI texture/layer caches for `1080x2280` 3 GB RAM devices, permanently disabled expensive full-screen SurfaceFlinger blur (`ro.miui.has_blur=0`), and kept Dynamic Island focused (`isNotificationPromotedOngoing` patched).
+   - Built fallback shims in `libui.so` (32/64-bit Gralloc Mapper 2.x/3.x), SurfaceFlinger `CONFIG_GROUP` handling, Keymaster 3.0 SPL patch alignment (`android.hardware.keymaster@3.0-impl-qti.so`), Perflock unsupported sysctl cleanup (`perfboostsconfig.xml`), and VNDK 29–34 VINTF matrices.
+3. **HyperOS 5 (Android 18) Global SystemUI, Account, Viewers & Chrome**
+   - Global `daisy_global` / `US` / `global` cust configuration with Global Xiaomi Account (`com.xiaomi.account`), `XiaomiServiceFrameworkGlobal`, `MIUICloudServiceGlobal`, `MIUIThemeManagerGlobal`, `MIUIFileExplorerGlobal`, `MediaViewerGlobal`, and `MIUIGalleryGlobal` (Via and Google Files removed; Chrome default browser).
+   - ABI-aligned `MiuiSystemUI.apk`, `MIUISystemUIPlugin.apk`, `MIUIAod.apk` (AOD toggle preserved, off by default), and `InCallUI.apk`, plus recompiled `arm64`/`arm` `boot-framework-adservices` ART boot extension images, regular `.vdex` files (avoiding Kernel 4.9 EROFS inline-symlink `EINVAL`), and `ImsSignalQualityHelper` NPE fix.
 4. **Connectivity & Hardware Precision (`daisy`)**
    - Enforced device WiFi hardware MAC on Kernel 4.9 `wcnss`/`wlan0` via patched AOSP/Common WiFi Resource Overlays (`config_wifi_connected_mac_randomization_supported=false`), tuned `schedutil` + `cpu_boost` + `kgsl-3d0` `msm-adreno-tz`, and added boot-time auto-healing for lockscreen clock formatting.
 

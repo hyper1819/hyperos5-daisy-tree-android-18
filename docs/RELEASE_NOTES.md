@@ -1,17 +1,18 @@
-# HyperOS 4 (Android 17) — Xiaomi Mi A2 Lite (`daisy`)
+# HyperOS 5 (Android 18) — Xiaomi Mi A2 Lite (`daisy`)
 
-**Maintainer:** Riajul (`Riajul18-19`)  
+**Maintainer:** Riajul (`hyper1819`)  
 **Kernel:** Linux `4.9.337-Zero+` (KernelSU + OrangeFox built-in)  
 **Target:** Xiaomi Mi A2 Lite (`daisy` / MSM8953 Snapdragon 625)
 
-Clean, daily-driver tuned HyperOS 4 (Android 17) build for Xiaomi Mi A2 Lite (`daisy`). Built around native `1080x2280` (`400 dpi`) HW GLES, `EROFS LZ4HC`, legacy MSM8953 HAL & eBPF bridges, ABI-matched SystemUI/Volume/Control Center, working WLAN dialog/details with Device-MAC WiFi, customizable lockscreen clock (`:`), fast first-boot Setup (`pm.dexopt.first-boot=verify` + background `dex2oat` offloaded to cores `4-7`), and `2 GB` LZ4 zRAM.
+Clean, daily-driver tuned HyperOS 5 (Android 18 UI / `2027-01-01` SPL / Daifuku `EasterEgg` on API 37 Kernel 4.9 base) build for Xiaomi Mi A2 Lite (`daisy`). Includes Chrome as the default browser (Via removed), Global Xiaomi Account & Xiaomi viewers (Gallery, FileExplorerGlobal, MediaViewerGlobal; Google Files removed), AOD toggle (off by default), Play Protect & Google Basic Services enabled, fixed ART `boot-framework-adservices` + `.vdex`, and `2 GB` LZ4 zRAM.
 
 ---
 
-## Downloads
-- **OrangeFox / Boot Image:** `orangefox.img` (`40,452,096` bytes, `SHA-256: 42759758f7e246c28744c202a82128b6630cb887eb0abace5bbf51ca2d8e3c86`) — attached below
-- **ROM Package (`HyperOS-4-Android17-daisy-Release-Final.zip`, `3,216,430,502` bytes):**  
-  [Download from Google Drive](https://drive.google.com/file/d/1vbNp_KbIblFwKcF5qGcQ8iCwy9N20nd0/view?usp=sharing)  
+## Release Checksums (Latest Local Build)
+- **ROM Package (`HyperOS-5-Android18-daisy-Release-Final.zip`, `2,414,047,306` bytes):**  
+  `SHA-256: 7b891b6998b192c571e8255daadfd48eccbada4b8364824034b184960a345a17`
+- **Previous v4.0.0.21 Archive (Google Drive):**  
+  [Download v4.0.0.21 from Google Drive](https://drive.google.com/file/d/1vbNp_KbIblFwKcF5qGcQ8iCwy9N20nd0/view?usp=sharing)  
   `SHA-256: 42bb6d49b6608dd60ff3f1509c15a6078235ef89e825e6bcf263b54f07fead6d`
 
 ---
@@ -37,7 +38,7 @@ Once inside **OrangeFox Recovery**:
 4. Tap the **Wipe (Trash icon)** → **Format Data** → type `yes` and confirm.
 5. Open **Menu / Settings** in OrangeFox → turn on **ADB Sideload**, then run on your PC:
    ```bash
-   adb sideload HyperOS-4-Android17-daisy-Release-Final.zip
+   adb sideload HyperOS-5-Android18-daisy-Release-Final.zip
    ```
 6. Reboot to System. First boot takes ~60–90 seconds.
 
