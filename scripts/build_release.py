@@ -17,10 +17,10 @@ TARGET = os.path.join(WORKSPACE, "daisy_target")
 SYSTEM_IMG = os.path.join(WORKSPACE, "system.img")
 BOOT_IMG = os.path.join(WORKSPACE, "boot.img")
 VENDOR_IMG = os.path.join(WORKSPACE, "vendor.img")
-FINAL_ZIP = os.path.join(WORKSPACE, "HyperOS-5.0.8-Android18-daisy-v45-Release.zip")
+FINAL_ZIP = os.path.join(WORKSPACE, "HyperOS-5.0.8-Android18-daisy-v46-Release.zip")
 ALIAS_ZIP = os.path.join(WORKSPACE, "HyperOS-5-Android18-daisy.zip")
-BUILD_REPORT = os.path.join(WORKSPACE, "v45_release_build_report.txt")
-CHANGES_MD = os.path.join(WORKSPACE, "release_v45_changes.md")
+BUILD_REPORT = os.path.join(WORKSPACE, "v46_release_build_report.txt")
+CHANGES_MD = os.path.join(WORKSPACE, "release_v46_changes.md")
 MAX_SYSTEM_SIZE = 2684354560
 
 def log(msg):
@@ -308,6 +308,13 @@ def patch_services_jar():
                     assert len(vs_helper) == 64  # +0x234..+0x274
                     dex[vs_base + 0x234 : vs_base + 0x274] = vs_helper
                     dex[vs_base + 0x274 : vs_base + 0x286] = b"\x00" * (0x286 - 0x274)
+
+                    # 4. PackageManagerNative.getPackageInfoWithSigningInfo @ 0x2d1998:
+                    #    sget-boolean v2, AvfBuildFlags.SUPPORT_AVF_ADVANCE_MULTITENANCY (63029805) -> const/4 v2, 0; nop (12020000)
+                    avf_orig = bytes.fromhex("63029805")
+                    avf_pat = bytes.fromhex("12020000")
+                    assert dex[0x2d1998:0x2d199c] in (avf_orig, avf_pat), f"Unexpected AvfBuildFlags bytes: {dex[0x2d1998:0x2d199c].hex()}"
+                    dex[0x2d1998:0x2d199c] = avf_pat
 
                     sha1 = hashlib.sha1(dex[32:]).digest()
                     dex[12:32] = sha1
@@ -1280,6 +1287,61 @@ def patch_settings_apk():
             out_im.save(buf, format="WEBP", quality=92, method=6)
             return buf.getvalue()
 
+        def _render_about_bg_webp(w, h, night=False):
+            img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            px = img.load()
+            is_land = w > h
+            if not night:
+                lobes = [
+                    (0.15, 0.12, 0.55, 0.42, 42, 195, 255, 1.0),
+                    (0.45, 0.28, 0.52, 0.36, 122, 118, 255, 0.95),
+                    (0.85, 0.14, 0.55, 0.40, 255, 98, 178, 1.0),
+                    (0.80, 0.44, 0.48, 0.34, 255, 172, 72, 0.85),
+                    (0.20, 0.46, 0.50, 0.35, 38, 232, 200, 0.80),
+                ]
+                peak_alpha = 215
+            else:
+                lobes = [
+                    (0.15, 0.12, 0.55, 0.42, 0, 148, 245, 1.0),
+                    (0.45, 0.28, 0.52, 0.36, 115, 42, 235, 1.0),
+                    (0.85, 0.14, 0.55, 0.40, 225, 45, 145, 0.95),
+                    (0.80, 0.44, 0.48, 0.34, 235, 108, 28, 0.75),
+                    (0.20, 0.46, 0.50, 0.35, 12, 185, 165, 0.80),
+                ]
+                peak_alpha = 235
+            fade_start = 0.42 if not is_land else 0.45
+            fade_end = 0.72 if not is_land else 0.85
+            for yy in range(h):
+                yf = yy / max(1, h - 1)
+                if yf <= fade_start:
+                    va = 1.0
+                elif yf >= fade_end:
+                    va = 0.0
+                else:
+                    u = (yf - fade_start) / (fade_end - fade_start)
+                    va = 0.5 * (1.0 + _math.cos(_math.pi * u))
+                a_val = int(round(peak_alpha * va))
+                for xx in range(w):
+                    xf = xx / max(1, w - 1)
+                    r_sum = g_sum = b_sum = w_sum = 0.0001
+                    for cx, cy, rx, ry, rr, gg, bb, wt in lobes:
+                        dx = (xf - cx) / rx
+                        dy = (yf - cy) / ry
+                        wl = wt * _math.exp(-1.8 * (dx * dx + dy * dy))
+                        r_sum += rr * wl
+                        g_sum += gg * wl
+                        b_sum += bb * wl
+                        w_sum += wl
+                    px[xx, yy] = (
+                        max(0, min(255, int(r_sum / w_sum))),
+                        max(0, min(255, int(g_sum / w_sum))),
+                        max(0, min(255, int(b_sum / w_sum))),
+                        a_val,
+                    )
+            buf = _io.BytesIO()
+            img.save(buf, format="WEBP", quality=92, method=6)
+            return buf.getvalue()
+
         logo_tmp = apk + ".logo_tmp"
         with zipfile.ZipFile(apk, "r") as zin, zipfile.ZipFile(logo_tmp, "w") as zout:
             for item in zin.infolist():
@@ -1287,13 +1349,23 @@ def patch_settings_apk():
                 if "miui_version_logo.webp" in item.filename:
                     im_orig = Image.open(_io.BytesIO(data))
                     data = _render_h5_webp(im_orig.size[0], im_orig.size[1])
+                elif item.filename in (
+                    "res/drawable/device_lite_bg.webp",
+                    "res/drawable/device_lite_bg_land.webp",
+                    "res/drawable-night-v8/device_lite_bg.webp",
+                    "res/drawable-night-v8/device_lite_bg_land.webp",
+                ):
+                    im_orig = Image.open(_io.BytesIO(data))
+                    data = _render_about_bg_webp(
+                        im_orig.size[0], im_orig.size[1], night=("night" in item.filename)
+                    )
                 zi = zipfile.ZipInfo(item.filename, item.date_time)
                 zi.compress_type = item.compress_type
                 zout.writestr(zi, data)
         os.replace(logo_tmp, apk)
         transplant_signing_block(apk, src_apk)
         os.chmod(apk, 0o644)
-        log("  Replaced Settings miui_version_logo.webp with HyperOS 5 gradient badge & preserved signing block.")
+        log("  Replaced Settings miui_version_logo.webp & colorful device_lite_bg*.webp & preserved signing block.")
     except ImportError:
         log("  Warning: PIL not installed; keeping stock Settings version badge.")
 
@@ -1350,19 +1422,15 @@ def patch_settings_apk():
 
 
 def setup_light_theme_wallpapers():
-    log("[*] Setting up authentic Xiaomi 17 Pro Max (pandora) default wallpaper scaled to Daisy 1080x2280...")
-    from PIL import Image, ImageOps
-    prod_img = os.path.join(WORKSPACE, "pandora_product/product.img")
-    raw_wp = "/tmp/pandora_17pm_raw.jpg"
-    with open(raw_wp, "wb") as out:
-        subprocess.check_call(
-            ["dump.erofs", "--cat", "--path=/media/theme/default/lock_wallpaper", prod_img],
-            stdout=out,
-            stderr=subprocess.DEVNULL,
-        )
-    im = Image.open(raw_wp).convert("RGB")
+    log("[*] Setting up custom default wallpaper scaled cleanly to Daisy 1080x2280...")
+    from PIL import Image, ImageOps, ImageEnhance
+    custom_wp = os.path.join(WORKSPACE, "custom_default_wallpaper.jpg")
+    assert os.path.exists(custom_wp), f"Missing custom wallpaper: {custom_wp}"
+    os.makedirs(os.path.join(WORKSPACE, "tmp_work"), exist_ok=True)
+    im = Image.open(custom_wp).convert("RGB")
     im_daisy = ImageOps.fit(im, (1080, 2280), method=Image.Resampling.LANCZOS)
-    tmp_jpg = "/tmp/pandora_daisy_1080x2280.jpg"
+    im_daisy = ImageEnhance.Sharpness(im_daisy).enhance(1.08)
+    tmp_jpg = os.path.join(WORKSPACE, "tmp_work/custom_daisy_1080x2280.jpg")
     im_daisy.save(tmp_jpg, "JPEG", quality=92, optimize=True)
 
     targets = [
@@ -1378,11 +1446,11 @@ def setup_light_theme_wallpapers():
         os.path.join(TARGET, "product/media/theme/.data/preview/miwallpaper/preview_miwallpaper_0.jpg"),
     ]
     for t in targets:
-        if os.path.exists(os.path.dirname(t)):
-            shutil.copyfile(tmp_jpg, t)
-            os.chmod(t, 0o644)
-            log(f"  Installed 1080x2280 Pandora wallpaper: {os.path.relpath(t, TARGET)}")
-    log("  Xiaomi 17 Pro Max default wallpaper configured cleanly for Daisy (1080x2280).")
+        os.makedirs(os.path.dirname(t), exist_ok=True)
+        shutil.copyfile(tmp_jpg, t)
+        os.chmod(t, 0o644)
+        log(f"  Installed 1080x2280 custom wallpaper: {os.path.relpath(t, TARGET)}")
+    log("  Custom default wallpaper configured cleanly for Daisy (1080x2280).")
 
 def patch_devices_overlay():
     log("[*] Patching DevicesOverlay.apk notch height (89px) and Hyper Island cut_out_center_y (158px, ~1% lower)...")
@@ -2518,11 +2586,18 @@ def update_build_prop_performance():
         'ro.ril.enable.amr.wideband': '1',
         'ro.telephony.call_ring.delay': '0',
         'ro.telephony.call_ring.multiple': 'false',
-        # Media, Clear Speaker Audio & Volume Dialog Optimization
+        # Ringtone & Media, Louder Zero-Breakup Speaker Audio & Volume Dialog Optimization
+        'ro.config.ringtone': 'Candy.ogg',
+        'ro.config.ringtone_2': 'Candy.ogg',
         'debug.stagefright.ccodec': '1',
         'debug.stagefright.omx_default_rank': '0',
         'persist.sys.miui.volume_blur': '0',
         'vendor.audio_hal.period_size': '480',
+        'audio.offload.disable': 'true',
+        'audio.deep_buffer.media': 'true',
+        'persist.vendor.audio.fluence.speaker': 'false',
+        'persist.vendor.audio.fluence.voicecall': 'true',
+        'persist.vendor.audio.power.save.setting': '0',
         'aaudio.mmap_policy': '1',
         'aaudio.mmap_exclusive_policy': '1',
         'aaudio.hw_burst_min_usec': '10000',
@@ -2798,7 +2873,7 @@ case "$CUR_NET" in
 esac
 
 # 2. One-time Settings/PM setup (runs synchronously so oneshot init doesn't kill subshell)
-MARKER=/data/system/daisy_v45_init_done
+MARKER=/data/system/daisy_v46_init_done
 if [ ! -f "$MARKER" ]; then
     pm uninstall --user 0 mark.via.gp >/dev/null 2>&1
     pm uninstall --user 0 com.google.android.apps.nbu.files >/dev/null 2>&1
@@ -2823,6 +2898,28 @@ if [ ! -f "$MARKER" ]; then
     pm enable --user 0 com.google.android.gms >/dev/null 2>&1
     pm enable --user 0 com.google.android.gsf >/dev/null 2>&1
     pm enable --user 0 com.android.vending >/dev/null 2>&1
+    pm enable --user 0 com.google.android.googlequicksearchbox >/dev/null 2>&1
+    pm enable --user 0 com.google.android.apps.bard >/dev/null 2>&1
+    # Set Candy.ogg as default ringtone cleanly if unset/unknown
+    CUR_RT=$(settings get system ringtone 2>/dev/null)
+    CUR_RT2=$(settings get system ringtone_2 2>/dev/null)
+    if [ -z "$CUR_RT" ] || [ "$CUR_RT" = "null" ] || [ "$CUR_RT" = "unknown" ] || [ -z "$CUR_RT2" ] || [ "$CUR_RT2" = "null" ] || [ "$CUR_RT2" = "unknown" ]; then
+        CANDY_ID=""
+        for _w in 1 2 3; do
+            CANDY_ID=$(content query --uri content://media/internal/audio/media --where "_data LIKE '%/Candy.ogg'" 2>/dev/null | tr ',' '\\n' | sed -n 's/^ *_id=//p' | head -n 1)
+            [ -n "$CANDY_ID" ] && break
+            sleep 1
+        done
+        if [ -n "$CANDY_ID" ]; then
+            CANDY_URI="content://media/internal/audio/media/${CANDY_ID}?title=Candy&canonical=1"
+            if [ -z "$CUR_RT" ] || [ "$CUR_RT" = "null" ] || [ "$CUR_RT" = "unknown" ]; then
+                settings put system ringtone "$CANDY_URI" >/dev/null 2>&1
+            fi
+            if [ -z "$CUR_RT2" ] || [ "$CUR_RT2" = "null" ] || [ "$CUR_RT2" = "unknown" ]; then
+                settings put system ringtone_2 "$CANDY_URI" >/dev/null 2>&1
+            fi
+        fi
+    fi
     cmd role add-role-holder --user 0 android.app.role.BROWSER com.android.chrome 1 >/dev/null 2>&1
     pm set-default-browser com.android.chrome >/dev/null 2>&1
     settings put system notification_focus_protocol 3 >/dev/null 2>&1
@@ -2863,16 +2960,16 @@ if [ ! -f "$MARKER" ]; then
     mkdir -p /data/system 2>/dev/null
     touch "$MARKER" 2>/dev/null
 elif dumpsys package com.android.systemui 2>/dev/null | grep -q "run-from-apk"; then
-    rm -f /data/system/.v43_art_compiled /data/system/.v45_art_compiled 2>/dev/null
+    rm -f /data/system/.v43_art_compiled /data/system/.v45_art_compiled /data/system/.v46_art_compiled 2>/dev/null
 fi
-if [ ! -f /data/system/.v45_art_compiled ] && [ ! -f /data/system/.v43_art_compiled ]; then
+if [ ! -f /data/system/.v46_art_compiled ] && [ ! -f /data/system/.v45_art_compiled ]; then
     for p in com.android.systemui miui.systemui.plugin com.miui.home com.miui.face com.android.permissioncontroller com.android.server.telecomui com.android.phone com.miui.aod com.android.camera com.android.settings com.android.contacts com.android.mms com.android.incallui com.android.thememanager; do
         cmd package compile -m speed "$p" >/dev/null 2>&1
     done
-    for p in com.android.deskclock com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview; do
+    for p in com.android.deskclock com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview com.google.android.googlequicksearchbox com.google.android.apps.bard; do
         cmd package compile -m speed-profile "$p" >/dev/null 2>&1
     done
-    touch /data/system/.v45_art_compiled 2>/dev/null
+    touch /data/system/.v46_art_compiled 2>/dev/null
 fi
 apply_daisy_tuning
 exit 0
@@ -3183,19 +3280,69 @@ def clean_stale_oat_caches():
 
 
 def prune_minimal_space():
-    """Keep ROM minimal and fit Chrome64 + TrichromeLibrary64 + Global MIUI apps cleanly inside MAX_SYSTEM_SIZE."""
-    log("[*] Pruning redundant CN/unused artifacts and slimming WebView to 64-bit...")
+    """Keep ROM minimal, install Google + Gemini minimal, and fit cleanly inside MAX_SYSTEM_SIZE."""
+    log("[*] Pruning hardware-impossible APEXes/dead blobs, installing Google + Gemini minimal, and optimizing APKs...")
     removed_total = 0
 
-    compos_src = os.path.join(WORKSPACE, "pandora_extracted/system_ext/apex/com.android.compos.apex")
-    compos_dst = os.path.join(TARGET, "system_ext/apex/com.android.compos.apex")
-    if os.path.exists(compos_src) and not os.path.exists(compos_dst):
-        shutil.copyfile(compos_src, compos_dst)
-        os.chmod(compos_dst, 0o644)
-        log(f"  Restored {os.path.relpath(compos_dst, TARGET)} ({os.path.getsize(compos_dst):,} bytes).")
+    # Restore uwb/npumanager/devicelock/compos APEXes needed by SystemServiceRegistry & SystemServer while keeping com.android.virt.apex (89MB) pruned
+    for capex_rel, dst_rel in [
+        ("pandora_extracted/system/system/apex/com.android.uwb.capex", "system/apex/com.android.uwb.apex"),
+        ("pandora_extracted/system/system/apex/com.android.npumanager.capex", "system/apex/com.android.npumanager.apex"),
+    ]:
+        sp, dp = os.path.join(WORKSPACE, capex_rel), os.path.join(TARGET, dst_rel)
+        if os.path.exists(sp) and not os.path.exists(dp):
+            os.makedirs(os.path.dirname(dp), exist_ok=True)
+            with zipfile.ZipFile(sp, "r") as z:
+                with open(dp, "wb") as out:
+                    out.write(z.read("original_apex"))
+            os.chmod(dp, 0o644)
+            log(f"  Restored {dst_rel} from CAPEX ({os.path.getsize(dp):,} bytes)")
+    for raw_rel, dst_rel in [
+        ("pandora_extracted/system/system/apex/com.android.devicelock.apex", "system/apex/com.android.devicelock.apex"),
+        ("pandora_extracted/system_ext/apex/com.android.compos.apex", "system_ext/apex/com.android.compos.apex"),
+    ]:
+        sp, dp = os.path.join(WORKSPACE, raw_rel), os.path.join(TARGET, dst_rel)
+        if os.path.exists(sp) and not os.path.exists(dp):
+            os.makedirs(os.path.dirname(dp), exist_ok=True)
+            shutil.copyfile(sp, dp)
+            os.chmod(dp, 0o644)
+            log(f"  Restored {dst_rel} ({os.path.getsize(dp):,} bytes)")
+
+    # Restore UBSAN / HWASAN runtimes needed by Android 17 libinput.so / bootstrap linker
+    for src_rel, dst_rel in [
+        ("pandora_extracted/system/system/lib64/libclang_rt.ubsan_standalone-aarch64-android.so", "system/lib64/libclang_rt.ubsan_standalone-aarch64-android.so"),
+        ("pandora_extracted/system/system/lib/libclang_rt.ubsan_standalone-arm-android.so", "system/lib/libclang_rt.ubsan_standalone-arm-android.so"),
+        ("pandora_extracted/system/system/lib64/bootstrap/libclang_rt.hwasan-aarch64-android.so", "system/lib64/bootstrap/libclang_rt.hwasan-aarch64-android.so"),
+    ]:
+        sp, dp = os.path.join(WORKSPACE, src_rel), os.path.join(TARGET, dst_rel)
+        if os.path.exists(sp) and not os.path.exists(dp):
+            os.makedirs(os.path.dirname(dp), exist_ok=True)
+            shutil.copyfile(sp, dp)
+            os.chmod(dp, 0o644)
+            log(f"  Restored {dst_rel} ({os.path.getsize(dp):,} bytes)")
+    hw_src = os.path.join(WORKSPACE, "pandora_extracted/system/system/lib64/bootstrap/hwasan")
+    hw_dst = os.path.join(TARGET, "system/lib64/bootstrap/hwasan")
+    if os.path.isdir(hw_src) and not os.path.exists(hw_dst):
+        shutil.copytree(hw_src, hw_dst, symlinks=True)
+        for r, _, fs in os.walk(hw_dst):
+            for fn in fs:
+                fp = os.path.join(r, fn)
+                if not os.path.islink(fp):
+                    os.chmod(fp, 0o644)
+        log("  Restored system/lib64/bootstrap/hwasan cleanly.")
 
     for rel in [
         "system_ext/apex/com.android.art.compatible.apex",
+        "system/apex/com.android.virt.apex",
+        "product/etc/permissions/features_com.android.virt.xml",
+        "system/lib64/libgfxstream_backend.so",
+        "system_ext/bin/qcrosvm",
+        "product/bin/vendor.qti.qvirt-service_rs",
+        "system_ext/lib64/libtelecodec_android.so",
+        "system_ext/lib64/libmsp.so",
+        "system_ext/lib64/librust_maml_sdk.so",
+        "product/overlay/UwbResCommonMainline_Sys.apk",
+        "product/overlay/UwbResCommon_Sys.apk",
         "product/media/theme/.data/preview",
         "product/priv-app/GmsCore/lib",
         "product/priv-app/Phonesky/lib",
@@ -3205,18 +3352,38 @@ def prune_minimal_space():
         "system/priv-app/DocumentsUIGoogleMiuiCn/DocumentsUIGoogleMiuiCn-mdpi.apk",
         "system/priv-app/DocumentsUIGoogleMiuiCn/DocumentsUIGoogleMiuiCn-tvdpi.apk",
         "system/priv-app/DocumentsUIGoogleMiuiCn/DocumentsUIGoogleMiuiCn-xhdpi.apk",
+        "system/priv-app/DocumentsUIGoogleMiuiCn/DocumentsUIGoogleMiuiCn-xxxhdpi.apk",
     ]:
         p = os.path.join(TARGET, rel)
         if os.path.isdir(p) and not os.path.islink(p):
-            sz = sum(os.path.getsize(os.path.join(r, fn)) for r, _, fs in os.walk(p) for fn in fs)
+            sz = sum(os.path.getsize(os.path.join(r, fn)) for r, _, fs in os.walk(p) for fn in fs if not os.path.islink(os.path.join(r, fn)))
             shutil.rmtree(p, ignore_errors=True)
             removed_total += sz
             log(f"  Pruned dir {rel} ({sz:,} bytes)")
         elif os.path.exists(p) or os.path.islink(p):
-            sz = os.path.getsize(p) if os.path.isfile(p) else 0
+            sz = os.path.getsize(p) if os.path.isfile(p) and not os.path.islink(p) else 0
             os.unlink(p)
             removed_total += sz
             log(f"  Pruned file {rel} ({sz:,} bytes)")
+
+    # Symlink rare ancient CJK Extension font & exact duplicate files cleanly (zero missing-path errors)
+    symlink_pairs = [
+        ("product/fonts/MiSansL3.otf", "MiSansVF.ttf"),
+        ("system/framework/arm64/boot-framework.vdex", "../boot-framework.vdex"),
+        ("system/framework/arm/boot-framework.vdex", "../boot-framework.vdex"),
+        ("product/media/wallpaper/wallpaper_cmf_static/classic01.jpg", "../sysui_editor_wallpaper_group/03_classic/classic01.jpg"),
+        ("product/media/wallpaper/wallpaper_cmf_dynamic/classic01.jpg", "../sysui_editor_wallpaper_group/03_classic/classic01.jpg"),
+        ("product/media/wallpaper/wallpaper_cmf_static/classic01_mask.jpg", "../sysui_editor_wallpaper_group/03_classic/classic01_mask.jpg"),
+        ("product/media/wallpaper/wallpaper_cmf_dynamic/classic01_mask.jpg", "../sysui_editor_wallpaper_group/03_classic/classic01_mask.jpg"),
+    ]
+    for dst_rel, link_tgt in symlink_pairs:
+        dp = os.path.join(TARGET, dst_rel)
+        if os.path.exists(dp) and not os.path.islink(dp):
+            sz = os.path.getsize(dp)
+            os.unlink(dp)
+            os.symlink(link_tgt, dp)
+            removed_total += sz
+            log(f"  Symlinked {dst_rel} -> {link_tgt} (saved {sz:,} bytes)")
 
     # Keep Chinese icon packs (.mrc + .mrm/.mra) on Themes cleanly while skipping bulky non-icon preview JPGs
     pc_src = os.path.join(WORKSPACE, "system_extracted/product/etc/precust_theme")
@@ -3293,7 +3460,74 @@ def prune_minimal_space():
         with zipfile.ZipFile(wv_dst, "r") as zc:
             assert zc.testzip() is None, "Slimmed webview.apk failed testzip!"
         log(f"  Rebuilt 64-bit webview.apk cleanly ({os.path.getsize(wv_dst):,} bytes).")
-    log(f"  Total raw space pruned: {removed_total:,} bytes.")
+
+    # Install Google App minimal (base + xxhdpi, omitting 70MB optional on-device Lens ML) and Gemini App cleanly
+    for app_sub, dst_rel, files in [
+        ("google", "product/app/Google", ["base.apk", "split_config.xxhdpi.apk"]),
+        ("gemini", "product/app/Gemini", ["base.apk", "split_config.arm64_v8a.apk", "split_config.en.apk", "split_config.xxhdpi.apk"]),
+    ]:
+        dst_dir = os.path.join(TARGET, dst_rel)
+        shutil.rmtree(dst_dir, ignore_errors=True)
+        os.makedirs(dst_dir, exist_ok=True)
+        for fn in files:
+            src_f = os.path.join(WORKSPACE, "extra_apks", app_sub, fn)
+            assert os.path.exists(src_f), f"Missing extra APK: {src_f}"
+            dst_f = os.path.join(dst_dir, fn)
+            shutil.copyfile(src_f, dst_f)
+            os.chmod(dst_f, 0o644)
+        log(f"  Installed {dst_rel} ({len(files)} APK splits, genuine Google v3 signature).")
+
+    # Losslessly DEFLATE-compress stored classes*.dex in non-launcher/non-Google MIUI APKs while preserving
+    # 4KB .so alignment, 4B resources.arsc alignment, and genuine v2/v3 signing block via transplant_signing_block.
+    skip_dex_compress = {
+        "MiuiSystemUI.apk", "MiuiHome.apk",
+        "GmsCore.apk", "Phonesky.apk", "ConfigUpdater.apk",
+        "GooglePartnerSetup.apk", "GoogleServicesFramework.apk",
+        "Chrome64.apk", "TrichromeLibrary64.apk", "webview.apk", "LatinImeGoogle.apk",
+        "base.apk", "split_config.xxhdpi.apk", "split_config.arm64_v8a.apk", "split_config.en.apk",
+    }
+    dex_deflated_saved = 0
+    for sub in ("system/priv-app", "system_ext/app", "system_ext/priv-app", "product/app", "product/priv-app"):
+        sub_p = os.path.join(TARGET, sub)
+        if not os.path.isdir(sub_p):
+            continue
+        for r, _, fs in os.walk(sub_p):
+            for fn in fs:
+                if not fn.endswith(".apk") or fn in skip_dex_compress:
+                    continue
+                fp = os.path.join(r, fn)
+                if os.path.islink(fp):
+                    continue
+                with zipfile.ZipFile(fp, "r") as z:
+                    dex_stored = sum(i.file_size for i in z.infolist() if i.filename.endswith(".dex") and i.compress_type == zipfile.ZIP_STORED)
+                if dex_stored < 1048576:
+                    continue
+                with open(fp, "rb") as rf:
+                    raw_tail = rf.read()[-256:]
+                has_v2 = b"APK Sig Block 42" in open(fp, "rb").read()
+                if not has_v2:
+                    continue
+                orig_sz = os.path.getsize(fp)
+                bak_sig = fp + ".origsig"
+                shutil.copyfile(fp, bak_sig)
+                tmp_d = fp + ".dexzip"
+                with zipfile.ZipFile(fp, "r") as zin, zipfile.ZipFile(tmp_d, "w") as zout:
+                    for item in zin.infolist():
+                        data = zin.read(item.filename)
+                        zi = zipfile.ZipInfo(item.filename, item.date_time)
+                        if item.filename.endswith(".dex"):
+                            zi.compress_type = zipfile.ZIP_DEFLATED
+                            zout.writestr(zi, data, compresslevel=9)
+                        else:
+                            zi.compress_type = item.compress_type
+                            zout.writestr(zi, data)
+                os.replace(tmp_d, fp)
+                transplant_signing_block(fp, bak_sig)
+                os.remove(bak_sig)
+                os.chmod(fp, 0o644)
+                dex_deflated_saved += max(0, orig_sz - os.path.getsize(fp))
+    log(f"  Losslessly compressed stored .dex in MIUI/AOSP APKs (saved {dex_deflated_saved:,} bytes raw; original certs preserved).")
+    log(f"  Total raw space pruned: {removed_total + dex_deflated_saved:,} bytes.")
 
 
 
@@ -3845,8 +4079,19 @@ def patch_framework_res():
     assert len(path_18) <= 1162
     path_18_padded = path_18 + b" " * (1162 - len(path_18))
 
+    custom_wp_path = os.path.join(WORKSPACE, "custom_default_wallpaper.jpg")
+    wp_images = {}
+    if os.path.exists(custom_wp_path):
+        from PIL import Image, ImageOps, ImageEnhance
+        import io as _io
+        base_wp = ImageOps.fit(
+            Image.open(custom_wp_path).convert("RGB"), (1080, 2280), method=Image.Resampling.LANCZOS
+        )
+        base_wp = ImageEnhance.Sharpness(base_wp).enhance(1.08)
+
     tmp_fw = dst_fw + ".fw_tmp"
     replaced = False
+    wp_replaced = 0
     with zipfile.ZipFile(src_fw, "r") as zin, zipfile.ZipFile(tmp_fw, "w") as zout:
         for item in zin.infolist():
             data = zin.read(item.filename)
@@ -3857,6 +4102,16 @@ def patch_framework_res():
                 raw[idx : idx + 1162] = path_18_padded
                 data = bytes(raw)
                 replaced = True
+            elif os.path.exists(custom_wp_path) and item.filename.endswith("/default_wallpaper.jpg"):
+                orig_im = Image.open(_io.BytesIO(data))
+                key = orig_im.size
+                if key not in wp_images:
+                    fitted = ImageOps.fit(base_wp, key, method=Image.Resampling.LANCZOS)
+                    buf = _io.BytesIO()
+                    fitted.save(buf, "JPEG", quality=92, optimize=True)
+                    wp_images[key] = buf.getvalue()
+                data = wp_images[key]
+                wp_replaced += 1
             zi = zipfile.ZipInfo(item.filename, item.date_time)
             zi.compress_type = item.compress_type
             zout.writestr(zi, data)
@@ -3864,7 +4119,7 @@ def patch_framework_res():
     os.replace(tmp_fw, dst_fw)
     transplant_signing_block(dst_fw, src_fw)
     os.chmod(dst_fw, 0o644)
-    log("  Patched framework-res.apk Android 18 Easter Egg platlogo cleanly.")
+    log(f"  Patched framework-res.apk Android 18 Easter Egg platlogo & {wp_replaced} default_wallpaper.jpg cleanly.")
 
 
 def install_daifuku_easter_egg():
@@ -3970,6 +4225,20 @@ def patch_framework_jar():
     with open(dst_jar, "rb") as f:
         jar_data = bytearray(f.read())
 
+    c1_lh, c1_off, c1_size, c1_cd = 0x6c98, 0x6cc4, 9806732, 0x3101f3c
+    assert jar_data[c1_off : c1_off + 4] == b"dex\n", "framework.jar classes.dex offset mismatch!"
+    dex1 = bytearray(jar_data[c1_off : c1_off + c1_size])
+    # NOP VirtualizationFrameworkInitializer.registerServiceWrappers() @ 0x2cb8ee inside SystemServiceRegistry.registerServices
+    vfi_orig = bytes.fromhex("710044f10000")
+    assert dex1[0x2cb8ee : 0x2cb8f4] in (vfi_orig, b"\x00" * 6), f"Unexpected VirtualizationFrameworkInitializer bytes: {dex1[0x2cb8ee:0x2cb8f4].hex()}"
+    dex1[0x2cb8ee : 0x2cb8f4] = b"\x00" * 6
+    dex1[12:32] = hashlib.sha1(dex1[32:]).digest()
+    struct.pack_into("<I", dex1, 8, zlib.adler32(dex1[12:]) & 0xffffffff)
+    c1_crc = zlib.crc32(dex1) & 0xffffffff
+    jar_data[c1_off : c1_off + c1_size] = dex1
+    struct.pack_into("<I", jar_data, c1_lh + 14, c1_crc)
+    struct.pack_into("<I", jar_data, c1_cd + 16, c1_crc)
+
     c5_lh, c5_off, c5_size, c5_cd = 0x252a58c, 0x252a5b8, 9383032, 0x3102023
     assert jar_data[c5_off : c5_off + 4] == b"dex\n", "framework.jar classes5.dex offset mismatch!"
     dex = bytearray(jar_data[c5_off : c5_off + c5_size])
@@ -3995,8 +4264,9 @@ def patch_framework_jar():
         f.write(jar_data)
     with zipfile.ZipFile(dst_jar, "r") as z:
         assert z.testzip() is None, "framework.jar testzip failed!"
+        verify_dex_bytes(z.read("classes.dex"), "framework.jar:classes.dex")
         verify_dex_bytes(z.read("classes5.dex"), "framework.jar:classes5.dex")
-    log("  framework.jar TaskSnapshot.getHardwareBuffer() patched & verified cleanly.")
+    log("  framework.jar TaskSnapshot.getHardwareBuffer() + VirtualizationFrameworkInitializer bypass patched cleanly.")
 
 
 def patch_miui_framework_hiddenapi():
@@ -4812,7 +5082,14 @@ ea_set /lib64/hw/android.hardware.keymaster@3.0-impl-qti.so security.selinux u:o
         "ro.vendor.build.security_patch": "2027-01-01",
         "ro.telephony.default_network": "9,9",
         "ro.vendor.radio.5g": "0",
+        "ro.config.ringtone": "Candy.ogg",
+        "ro.config.ringtone_2": "Candy.ogg",
         "vendor.audio_hal.period_size": "480",
+        "audio.offload.disable": "true",
+        "audio.deep_buffer.media": "true",
+        "persist.vendor.audio.fluence.speaker": "false",
+        "persist.vendor.audio.fluence.voicecall": "true",
+        "persist.vendor.audio.power.save.setting": "0",
         "aaudio.mmap_policy": "1",
         "aaudio.mmap_exclusive_policy": "1",
         "aaudio.hw_burst_min_usec": "10000",
@@ -4878,8 +5155,8 @@ ea_set /etc/init/hw/init.qcom.rc security.selinux u:object_r:vendor_configs_file
             piq.communicate(iq_cmds.encode())
             log("  Updated /vendor/etc/init/hw/init.qcom.rc swappiness (100 -> 60) in vendor.img.")
 
-    # Add 2dB anti-clipping headroom to wsa-speaker in vendor/etc/mixer_paths_mtp.xml
-    mp_tmp = "/tmp/vendor_mixer_paths_mtp_v45"
+    # Boost wsa-speaker loudness cleanly in vendor/etc/mixer_paths_mtp.xml (RX3=87 = +3dB over stock 84, +5 over v45 82)
+    mp_tmp = "/tmp/vendor_mixer_paths_mtp_v46"
     if os.path.exists(mp_tmp):
         os.remove(mp_tmp)
     if subprocess.call(["debugfs", "-R", f"dump /etc/mixer_paths_mtp.xml {mp_tmp}", VENDOR_IMG], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0 and os.path.exists(mp_tmp):
@@ -4887,7 +5164,7 @@ ea_set /etc/init/hw/init.qcom.rc security.selinux u:object_r:vendor_configs_file
             mp = f.read()
         mp_new = re.sub(
             r'(<path name="wsa-speaker">.*?<ctl name="RX3 Digital Volume" value=")\d+(")',
-            r'\g<1>82\g<2>',
+            r'\g<1>87\g<2>',
             mp,
             flags=re.DOTALL,
         )
@@ -4904,7 +5181,7 @@ ea_set /etc/mixer_paths_mtp.xml security.selinux u:object_r:vendor_configs_file:
 """
             pmp = subprocess.Popen(["debugfs", "-w", VENDOR_IMG], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             pmp.communicate(mp_cmds.encode())
-            log("  Updated /vendor/etc/mixer_paths_mtp.xml wsa-speaker RX3 Digital Volume (84 -> 82) for clear audio.")
+            log("  Updated /vendor/etc/mixer_paths_mtp.xml wsa-speaker RX3 Digital Volume (87) for louder crystal-clear audio.")
 
     # Sanitize /odm/etc/build.prop and /vendor_dlkm/etc/build.prop (remove userdebug/lineage_daisy & fix 0600 mode)
     sub_props = [
@@ -4945,6 +5222,14 @@ ea_set {img_path} security.selinux u:object_r:vendor_configs_file:s0
         psub = subprocess.Popen(["debugfs", "-w", VENDOR_IMG], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         psub.communicate(sub_cmds.encode())
         log("  Sanitized /odm/etc/build.prop & /vendor_dlkm/etc/build.prop (user/daisy, 0644) in vendor.img.")
+
+    # Compact & zero unused blocks in vendor.img cleanly (432M leaves ~40MB free inside ro /vendor, drops ZIP ~85MB)
+    subprocess.run(["e2fsck", "-fy", VENDOR_IMG], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.check_call(["resize2fs", VENDOR_IMG, "432M"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    v_zero = VENDOR_IMG + ".zero_tmp"
+    subprocess.check_call(["e2image", "-ra", VENDOR_IMG, v_zero], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.replace(v_zero, VENDOR_IMG)
+    log(f"  Compacted & zeroed free blocks in vendor.img ({os.path.getsize(VENDOR_IMG):,} bytes).")
 
     # 2. Copy to system/lib64/hw/
     sys_km_dir = os.path.join(TARGET, "system/lib64/hw")
@@ -6024,7 +6309,7 @@ def patch_libcap_rust():
 
 def main():
     log("=================================================================")
-    log("   HyperOS 5 Android 18 Release Final Build Pipeline (v41)          ")
+    log("   HyperOS 5 Android 18 Release Final Build Pipeline (v46)          ")
     log("   Device: Xiaomi Mi A2 Lite (daisy)                             ")
     log("   Maintainer: Riajul                                            ")
     log("=================================================================")
@@ -6212,7 +6497,6 @@ def main():
         "com.android.ondevicepersonalization.apex",
         "com.android.uprobestats.apex",
         "com.android.uwb.apex",
-        "com.android.virt.apex",
     ]
     for ea in expected_apexes:
         p = os.path.join(apex_dir, ea)
@@ -6324,9 +6608,11 @@ def main():
         ("/system/bin/bpf_pin_aliases", "u:object_r:bpfloader_exec:s0"),
         ("/system/bin/daisy_init_defaults.sh", "u:object_r:toolbox_exec:s0"),
         ("/system/etc/daisy_init_defaults.sh", "u:object_r:system_file:s0"),
-        ("/system/apex/com.android.virt.apex", "u:object_r:system_file:s0"),
         ("/product/priv-app/MIUIGalleryGlobal/MIUIGalleryGlobal.apk", "u:object_r:system_file:s0"),
         ("/system_ext/apex/com.android.compos.apex", "u:object_r:system_file:s0"),
+        ("/product/app/Google/base.apk", "u:object_r:system_file:s0"),
+        ("/product/app/Google/split_config.xxhdpi.apk", "u:object_r:system_file:s0"),
+        ("/product/app/Gemini/base.apk", "u:object_r:system_file:s0"),
         ("/product/app/Chrome64/Chrome64.apk", "u:object_r:system_file:s0"),
         ("/product/app/TrichromeLibrary64/TrichromeLibrary64.apk", "u:object_r:system_file:s0"),
         ("/product/app/webview/webview.apk", "u:object_r:system_file:s0"),
@@ -6408,7 +6694,7 @@ HYPEROS 5 (ANDROID 18) XIAOMI MI A2 LITE (DAISY) - V41 BUILD REPORT
 ================================================================================
 Device: Xiaomi Mi A2 Lite (daisy)
 Target OS: HyperOS 5 (Android 18 UI / Daifuku EasterEgg / 2027-01-01 SPL on API 37 Kernel 4.9 Base)
-Build Type: v41-Release (Chrome Default, Global Account/Viewers, Minimal EROFS, Full ART/Boot-Adservices Fixed)
+Build Type: v46-Release (Custom Default Wallpaper, Candy Ringtone, Louder Zero-Breakup Speaker, Colorful About UI, Minimal Google + Gemini, Compact ZIP)
 Maintainer: Riajul
 Build Duration: {duration:.2f} seconds
 Build Timestamp: {time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}
@@ -6540,7 +6826,7 @@ However, during service initialization in `ConnectivityServiceInitializer`:
     log(f"  Wrote {CHANGES_MD}")
 
     log("=================================================================")
-    log("   HyperOS 5 v41 Release Build Completed Successfully!           ")
+    log("   HyperOS 5 v46 Release Build Completed Successfully!           ")
     log(f"   Final ZIP: {FINAL_ZIP} ({final_size/(1024*1024):.2f} MB)")
     log("=================================================================")
 

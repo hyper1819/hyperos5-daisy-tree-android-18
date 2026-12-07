@@ -3,8 +3,8 @@
 **Author & Lead Maintainer:** [Riajul (`hyper1819`)](https://github.com/hyper1819)  
 **Target Hardware:** Xiaomi Mi A2 Lite (`daisy` / `daisy_sprout`, Qualcomm MSM8953 Snapdragon 625)  
 **Kernel:** `Linux 4.9.337-Zero+` (`Ubuntu Clang 18.1.3`, `#7 SMP PREEMPT`, EROFS + BPF + KernelSU + OrangeFox permanent recovery)
-**Release Package:** `HyperOS-5.0.8-Android18-daisy-v45-Release.zip` (`2,307 MB`)
-**System Image:** Single-partition SAR `EROFS` (`-zlz4hc,12`), `0` unlabeled inodes (`7,249` audited)
+**Release Package:** `HyperOS-5.0.8-Android18-daisy-v46-Release.zip` (`2,238.40 MiB` / `2,347,131,651` bytes)
+**System Image:** Single-partition SAR `EROFS` (`-zlz4hc,12`), `0` unlabeled inodes (`7,246` audited)
 
 ---
 
