@@ -115,12 +115,12 @@ apply_daisy_tuning() {
     echo 512 > /dev/cpuctl/background/cpu.shares 2>/dev/null
     echo 512 > /dev/cpuctl/dex2oat/cpu.shares 2>/dev/null
 
-    # Adreno 506 GPU: 216MHz responsive floor up to 725MHz peak performance
+    # Adreno 506 GPU: 216MHz idle floor, 400MHz default wake, 725MHz peak (zero-flicker stability)
     echo msm-adreno-tz > /sys/class/kgsl/kgsl-3d0/devfreq/governor 2>/dev/null
     echo 6 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel 2>/dev/null
-    echo 5 > /sys/class/kgsl/kgsl-3d0/default_pwrlevel 2>/dev/null
+    echo 4 > /sys/class/kgsl/kgsl-3d0/default_pwrlevel 2>/dev/null
     echo 0 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel 2>/dev/null
-    echo 80 > /sys/class/kgsl/kgsl-3d0/idle_timer 2>/dev/null
+    echo 120 > /sys/class/kgsl/kgsl-3d0/idle_timer 2>/dev/null
     echo 1 > /sys/class/kgsl/kgsl-3d0/bus_split 2>/dev/null
     echo 1 > /sys/class/kgsl/kgsl-3d0/hwcg 2>/dev/null
     echo 1 > /sys/class/kgsl/kgsl-3d0/preemption 2>/dev/null
@@ -137,8 +137,7 @@ apply_daisy_tuning() {
     echo 2048 > /proc/sys/net/ipv4/tcp_max_syn_backlog 2>/dev/null
     echo 4194304 > /proc/sys/net/core/rmem_max 2>/dev/null
     echo 4194304 > /proc/sys/net/core/wmem_max 2>/dev/null
-    setprop persist.sys.sf.color_saturation 1.18 2>/dev/null
-    echo 60 > /sys/class/graphics/fb0/idle_time 2>/dev/null
+    setprop persist.sys.sf.color_saturation 1.1 2>/dev/null
 }
 apply_daisy_tuning
 
@@ -156,7 +155,7 @@ if [ -b /dev/block/zram0 ]; then
 fi
 
 # 2. One-time Settings/PM setup (runs synchronously so oneshot init doesn't kill subshell)
-MARKER=/data/system/daisy_v43_init_done
+MARKER=/data/system/daisy_v44_init_done
 if [ ! -f "$MARKER" ]; then
     pm uninstall --user 0 mark.via.gp >/dev/null 2>&1
     pm uninstall --user 0 com.google.android.apps.nbu.files >/dev/null 2>&1

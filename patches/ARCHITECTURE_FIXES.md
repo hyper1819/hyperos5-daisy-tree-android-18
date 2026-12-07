@@ -1,4 +1,4 @@
-# HyperOS 5 (Android 18 UI / v43) Port Architecture & Engineering Fixes (`daisy`)
+# HyperOS 5 (Android 18 UI / v44) Port Architecture & Engineering Fixes (`daisy`)
 
 **Author:** Riajul (`Riajul18-19`)
 
@@ -43,7 +43,7 @@ All runtime fixes below are implemented reproducibly in `scripts/build_release.p
   - Switched `pm.dexopt.first-boot=verify`, `pm.dexopt.boot-after-ota=verify`, and offloaded `dalvik.vm.dex2oat-cpu-set=4,5,6,7` so UI/SetupWizard cores `0-3` remain responsive.
   - Applied native `init.rc` `on boot` sysfs writes for `mmcblk0`, VM/zRAM, cpusets, `cpu_boost`, and `kgsl-3d0` before first frame, and guarded one-time `pm grant`/`appops` calls behind `persist.daisy.perms_v26`.
 
-## 4. v42–v43 UI Scaling, WebView, Telephony CPU, SchedTune & Performance Fixes
+## 4. v42–v44 UI Scaling, WebView, Telephony CPU, HWC Display & Performance Fixes
 - **AutoDensity `420dpi` Fix**:
   - `daisy` panel skewed `xdpi`/`ydpi` (`mPPI=457.19`) caused MIUI AutoDensity (`1.2408x`) to force `521dpi` and clip Quick Panel, Permission Dialogs, and Themes on the right edge (`Requested w=1271 > 1080`). Set `ro.miui.density.primaryscale=0.805906` and `ro.miui.density.secondaryscale=0.805906` (`1.24084 * 0.805906 = 1.0`) for crisp native `420dpi` across all MIUIX apps.
 - **Google Sign-in WebView Fix**:
@@ -54,9 +54,10 @@ All runtime fixes below are implemented reproducibly in `scripts/build_release.p
   - Short-circuited `SatelliteController.*ViaConfigupdater` polling in `telephony-common.jar` and `MiSightImpl.sendEvent` / `MiSight.sendEvent` in `miui-framework.jar`, disabled looping `com.android.rkpdapp` (`remote_provisioning.enable_rkpd=false`), and recompiled matching `arm64`/`arm` `boot.art` + `boot-framework-adservices.art` boot images (zero `dex2oat` mismatch fallback).
 - **Camera, FaceLock, Launcher & App Compatibility (`<18` + `18`)**:
   - Disabled Chrome search widget in `MiuiHome.apk` (`classes.dex`), enabled SurfaceFlinger layer caching, pre-compiled `com.miui.face`, `com.android.camera`, `com.android.settings`, `com.android.contacts`, `com.android.mms`, `com.android.server.telecomui`, `com.android.systemui`, and `miui.systemui.plugin` with `-m speed`, and verified installation of legacy (`targetSdk 24`–`34`) through Android 18 (`targetSdk 37`) APKs.
-- **v43 SchedTune, GPU, Multitasking, Touch, Display & Connectivity Optimization**:
-  - Created `/dev/stune/{top-app,rt,touch,foreground_window,foreground,background}` cgroups and `/dev/cpuctl` CPU share hierarchy (`top-app=20480`, `touch/display=15360`, `background=512`), hooked `on property:vendor.post_boot.parsed=1` so `init.qcom.post_boot.sh` cannot reset VM (`swappiness=80`, `vfs_cache_pressure=60`), eMMC `read_ahead_kb=128`, `schedutil` (`up_rate_limit_us=250`, `down_rate_limit_us=15000`), or Adreno 506 `kgsl-3d0` (`216–725 MHz`, `idle_timer=80`).
-  - Stopped `init.xiaomi.cammsger.rc` from resetting `swappiness` to `100` or triggering `drop_caches`, aligned `perfinit.conf` + `mcd_default.conf` (`swappiness=80`, `2 GB` `lz4` zRAM) with `bg_apps_limit=24`, ran `daisy_init` ART compilation synchronously without subshell termination, enabled low-latency TCP (`tcp_fastopen=3`, `tcp_tw_reuse=1`, `tcp_low_latency=1`, `tcp_slow_start_after_idle=0`, `net.tcp_def_init_rwnd=60`), set `persist.sys.sf.color_saturation=1.18`, and tuned `windowsmgr.max_events_per_sec=240` + `0.35x` animation scales.
+- **v44 Zero-Flicker HWC, SchedTune, GPU, Multitasking, Touch & Connectivity Optimization**:
+  - Aligned `system/build.prop` with `msm8953` QTI `hwcomposer-2-1` (`debug.sf.disable_client_composition_cache=1`, `enable_layer_caching=0`, `predict_hwc_composition_strategy=0`, `auto_latch_unsignaled=0`) and removed conflicting SF idle/touch/app duration overrides and `fb0/idle_time` writes, eliminating `mdss_fb_atomic_commit_ioctl: atomic commit failed ret:-22` / `ion_import_fd` screen flicker (`0` atomic errors under active USB + UI stress).
+  - Created `/dev/stune/{top-app,rt,touch,foreground_window,foreground,background}` cgroups and `/dev/cpuctl` CPU share hierarchy (`top-app=20480`, `touch/display=15360`, `background=512`), hooked `on property:vendor.post_boot.parsed=1` so `init.qcom.post_boot.sh` cannot reset VM (`swappiness=80`, `vfs_cache_pressure=60`), eMMC `read_ahead_kb=128`, `schedutil` (`up_rate_limit_us=250`, `down_rate_limit_us=15000`), or Adreno 506 `kgsl-3d0` (`216` idle floor / `400` wake / `725 MHz` peak, `idle_timer=120`).
+  - Stopped `init.xiaomi.cammsger.rc` from resetting `swappiness` to `100` or triggering `drop_caches`, aligned `perfinit.conf` + `mcd_default.conf` (`swappiness=80`, `2 GB` `lz4` zRAM) with `bg_apps_limit=24`, ran `daisy_init` ART compilation synchronously without subshell termination, enabled low-latency TCP (`tcp_fastopen=3`, `tcp_tw_reuse=1`, `tcp_low_latency=1`, `tcp_slow_start_after_idle=0`, `net.tcp_def_init_rwnd=60`), kept `persist.sys.sf.color_saturation=1.1`, and tuned `windowsmgr.max_events_per_sec=240` + `0.35x` animation scales.
 
 ## 5. Verification Discipline
 - Every patched APK keeps original signing intact where required and passes `zipfile.ZipFile(apk).testzip() is None`.

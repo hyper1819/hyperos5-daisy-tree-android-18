@@ -17,10 +17,10 @@ TARGET = os.path.join(WORKSPACE, "daisy_target")
 SYSTEM_IMG = os.path.join(WORKSPACE, "system.img")
 BOOT_IMG = os.path.join(WORKSPACE, "boot.img")
 VENDOR_IMG = os.path.join(WORKSPACE, "vendor.img")
-FINAL_ZIP = os.path.join(WORKSPACE, "HyperOS-5.0.8-Android18-daisy-v43-Release.zip")
+FINAL_ZIP = os.path.join(WORKSPACE, "HyperOS-5.0.8-Android18-daisy-v44-Release.zip")
 ALIAS_ZIP = os.path.join(WORKSPACE, "HyperOS-5-Android18-daisy.zip")
-BUILD_REPORT = os.path.join(WORKSPACE, "v43_release_build_report.txt")
-CHANGES_MD = os.path.join(WORKSPACE, "release_v43_changes.md")
+BUILD_REPORT = os.path.join(WORKSPACE, "v44_release_build_report.txt")
+CHANGES_MD = os.path.join(WORKSPACE, "release_v44_changes.md")
 MAX_SYSTEM_SIZE = 2684354560
 
 def log(msg):
@@ -2381,16 +2381,13 @@ def update_build_prop_performance():
         'debug.sf.enable_gl_backpressure': '0',
         'debug.sf.disable_backpressure': '0',
         'debug.sf.latch_unsignaled': '1',
-        'debug.sf.auto_latch_unsignaled': '1',
+        'debug.sf.auto_latch_unsignaled': '0',
         'debug.sf.enable_hwc_vds': '0',
-        'debug.sf.enable_layer_caching': '1',
-        'debug.sf.disable_client_composition_cache': '0',
-        'debug.sf.predict_hwc_composition_strategy': '1',
+        'debug.sf.enable_layer_caching': '0',
+        'debug.sf.disable_client_composition_cache': '1',
+        'debug.sf.predict_hwc_composition_strategy': '0',
         'debug.sf.use_phase_offsets_as_durations': '1',
-        'debug.sf.late.app.duration': '12500000',
-        'debug.sf.early.app.duration': '14000000',
-        'debug.sf.earlyGl.app.duration': '14000000',
-        'debug.sf.late.sf.duration': '12000000',
+        'debug.sf.late.sf.duration': '11500000',
         'debug.sf.early.sf.duration': '13500000',
         'debug.sf.earlyGl.sf.duration': '13500000',
         'ro.kernel.android.checkjni': '0',
@@ -2417,17 +2414,12 @@ def update_build_prop_performance():
         'touch.pressure.scale': '0.001',
         'windowsmgr.max_events_per_sec': '240',
         'ro.min_pointer_dur': '4',
-        'view.touch_slop': '4',
-        'persist.sys.touch_up_boost.enable': 'true',
-        'persist.sys.miui.touch_response': '1',
-        'persist.sys.ui.hw': '1',
         'persist.sys.scrollingcache': '3',
         'persist.sys.mi.prerender': 'true',
         'persist.sys.trim_rendernode.enable': 'true',
-        'persist.sys.sf.color_saturation': '1.18',
-        'ro.surface_flinger.set_touch_timer_ms': '200',
+        'persist.sys.sf.color_saturation': '1.1',
         'ro.surface_flinger.use_context_priority': 'true',
-        'ro.surface_flinger.enable_layer_caching': 'true',
+        'ro.surface_flinger.enable_layer_caching': 'false',
         'ro.surface_flinger.uclamp.min': '128',
         'ro.surface_flinger.max_frame_buffer_acquired_buffers': '3',
         'ro.surface_flinger.has_wide_color_display': 'false',
@@ -2566,6 +2558,17 @@ def update_build_prop_performance():
         'ro.vendor.qti.sys.fw.bservice_limit': '20',
         'ro.vendor.qti.sys.fw.bservice_age': '5000',
     }
+    props_to_remove = [
+        'ro.surface_flinger.set_idle_timer_ms',
+        'ro.surface_flinger.set_touch_timer_ms',
+        'debug.sf.late.app.duration',
+        'debug.sf.early.app.duration',
+        'debug.sf.earlyGl.app.duration',
+        'persist.sys.ui.hw',
+        'persist.sys.touch_up_boost.enable',
+        'persist.sys.miui.touch_response',
+        'view.touch_slop',
+    ]
     for pf in [
         os.path.join(TARGET, 'system/build.prop'),
         os.path.join(TARGET, 'system_ext/etc/build.prop'),
@@ -2575,6 +2578,8 @@ def update_build_prop_performance():
         if os.path.exists(pf):
             with open(pf, 'r', encoding='utf-8') as f:
                 p_text = f.read()
+            for rkey in props_to_remove:
+                p_text = re.sub(rf'^{re.escape(rkey)}=.*\n?', '', p_text, flags=re.MULTILINE)
             for key, val in props_to_ensure.items():
                 pat = rf'^{re.escape(key)}=.*'
                 if re.search(pat, p_text, flags=re.MULTILINE):
@@ -2733,12 +2738,12 @@ apply_daisy_tuning() {
     echo 512 > /dev/cpuctl/background/cpu.shares 2>/dev/null
     echo 512 > /dev/cpuctl/dex2oat/cpu.shares 2>/dev/null
 
-    # Adreno 506 GPU: 216MHz responsive floor up to 725MHz peak performance
+    # Adreno 506 GPU: 216MHz idle floor, 400MHz default wake, 725MHz peak (zero-flicker stability)
     echo msm-adreno-tz > /sys/class/kgsl/kgsl-3d0/devfreq/governor 2>/dev/null
     echo 6 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel 2>/dev/null
-    echo 5 > /sys/class/kgsl/kgsl-3d0/default_pwrlevel 2>/dev/null
+    echo 4 > /sys/class/kgsl/kgsl-3d0/default_pwrlevel 2>/dev/null
     echo 0 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel 2>/dev/null
-    echo 80 > /sys/class/kgsl/kgsl-3d0/idle_timer 2>/dev/null
+    echo 120 > /sys/class/kgsl/kgsl-3d0/idle_timer 2>/dev/null
     echo 1 > /sys/class/kgsl/kgsl-3d0/bus_split 2>/dev/null
     echo 1 > /sys/class/kgsl/kgsl-3d0/hwcg 2>/dev/null
     echo 1 > /sys/class/kgsl/kgsl-3d0/preemption 2>/dev/null
@@ -2755,8 +2760,7 @@ apply_daisy_tuning() {
     echo 2048 > /proc/sys/net/ipv4/tcp_max_syn_backlog 2>/dev/null
     echo 4194304 > /proc/sys/net/core/rmem_max 2>/dev/null
     echo 4194304 > /proc/sys/net/core/wmem_max 2>/dev/null
-    setprop persist.sys.sf.color_saturation 1.18 2>/dev/null
-    echo 60 > /sys/class/graphics/fb0/idle_time 2>/dev/null
+    setprop persist.sys.sf.color_saturation 1.1 2>/dev/null
 }
 apply_daisy_tuning
 
@@ -2774,7 +2778,7 @@ if [ -b /dev/block/zram0 ]; then
 fi
 
 # 2. One-time Settings/PM setup (runs synchronously so oneshot init doesn't kill subshell)
-MARKER=/data/system/daisy_v43_init_done
+MARKER=/data/system/daisy_v44_init_done
 if [ ! -f "$MARKER" ]; then
     pm uninstall --user 0 mark.via.gp >/dev/null 2>&1
     pm uninstall --user 0 com.google.android.apps.nbu.files >/dev/null 2>&1
@@ -2922,8 +2926,8 @@ exit 0
     if "dalvik.vm.heapsize=36m" in text:
         text = text.replace("dalvik.vm.heapsize=36m", "# dalvik.vm.heapsize=36m (overridden below)")
 
-    # Update composition cache (enable client composition cache with UBWC off for Adreno 506 performance)
-    text = re.sub(r"debug\.sf\.disable_client_composition_cache=\d+", "debug.sf.disable_client_composition_cache=0", text)
+    # Update composition cache (match vendor disable_client_composition_cache=1 to prevent ION fd commit errors)
+    text = re.sub(r"debug\.sf\.disable_client_composition_cache=\d+", "debug.sf.disable_client_composition_cache=1", text)
 
     perf_marker = "# OxygenOS 15 Smoothness & Performance Tuning for Daisy"
     perf_block = """
@@ -2937,9 +2941,9 @@ dalvik.vm.heaptargetutilization=0.65
 dalvik.vm.heapminfree=4m
 dalvik.vm.heapmaxfree=16m
 debug.renderengine.backend=skiagl
-debug.sf.disable_client_composition_cache=0
-debug.sf.enable_layer_caching=1
-debug.sf.predict_hwc_composition_strategy=1
+debug.sf.disable_client_composition_cache=1
+debug.sf.enable_layer_caching=0
+debug.sf.predict_hwc_composition_strategy=0
 debug.hwui.render_dirty_regions=true
 debug.sf.recomputecrop=0
 ro.surface_flinger.enable_frame_rate_override=false
@@ -5095,14 +5099,14 @@ on boot
     write /sys/module/cpu_boost/parameters/sched_boost_on_input 1
     write /sys/class/kgsl/kgsl-3d0/devfreq/governor msm-adreno-tz
     write /sys/class/kgsl/kgsl-3d0/devfreq/polling_interval 10
-    write /sys/class/kgsl/kgsl-3d0/idle_timer 80
+    write /sys/class/kgsl/kgsl-3d0/idle_timer 120
     write /sys/class/kgsl/kgsl-3d0/bus_split 1
     write /sys/class/kgsl/kgsl-3d0/hwcg 1
     write /sys/class/kgsl/kgsl-3d0/preemption 1
     write /sys/class/kgsl/kgsl-3d0/max_pwrlevel 0
     write /sys/class/kgsl/kgsl-3d0/min_pwrlevel 6
-    write /sys/class/kgsl/kgsl-3d0/default_pwrlevel 5
-    setprop persist.sys.sf.color_saturation 1.18
+    write /sys/class/kgsl/kgsl-3d0/default_pwrlevel 4
+    setprop persist.sys.sf.color_saturation 1.1
     write /proc/sys/net/ipv4/tcp_fastopen 3
     write /proc/sys/net/ipv4/tcp_tw_reuse 1
     write /proc/sys/net/ipv4/tcp_low_latency 1
@@ -5114,7 +5118,6 @@ on boot
     write /proc/sys/net/ipv4/tcp_max_syn_backlog 2048
     write /proc/sys/net/core/rmem_max 4194304
     write /proc/sys/net/core/wmem_max 4194304
-    write /sys/class/graphics/fb0/idle_time 60
 
 on property:vendor.post_boot.parsed=1
     write /sys/block/mmcblk0/queue/read_ahead_kb 128
@@ -5127,8 +5130,8 @@ on property:vendor.post_boot.parsed=1
     write /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 15000
     write /sys/module/cpu_boost/parameters/input_boost_ms 100
     write /sys/class/kgsl/kgsl-3d0/min_pwrlevel 6
-    write /sys/class/kgsl/kgsl-3d0/default_pwrlevel 5
-    write /sys/class/kgsl/kgsl-3d0/idle_timer 80
+    write /sys/class/kgsl/kgsl-3d0/default_pwrlevel 4
+    write /sys/class/kgsl/kgsl-3d0/idle_timer 120
     write /proc/sys/net/ipv4/tcp_fastopen 3
     write /proc/sys/net/ipv4/tcp_tw_reuse 1
     write /proc/sys/net/ipv4/tcp_low_latency 1
