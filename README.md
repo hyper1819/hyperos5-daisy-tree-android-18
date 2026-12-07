@@ -120,6 +120,41 @@ fastboot reboot
 
 ---
 
+## Quick Flash Guide (`v46`)
+
+### 1. Reassemble the Split Release ZIP (GitHub 2 GiB Asset Limit)
+Download `HyperOS-5.0.8-Android18-daisy-v46-Release.zip.001`, `.002`, and `.sha256` into the same directory:
+- **Linux / macOS / Termux:**
+  ```bash
+  cat HyperOS-5.0.8-Android18-daisy-v46-Release.zip.001 HyperOS-5.0.8-Android18-daisy-v46-Release.zip.002 > HyperOS-5.0.8-Android18-daisy-v46-Release.zip
+  sha256sum -c HyperOS-5.0.8-Android18-daisy-v46-Release.zip.sha256
+  ```
+- **Windows (CMD):**
+  ```cmd
+  copy /b HyperOS-5.0.8-Android18-daisy-v46-Release.zip.001 + HyperOS-5.0.8-Android18-daisy-v46-Release.zip.002 HyperOS-5.0.8-Android18-daisy-v46-Release.zip
+  certutil -hashfile HyperOS-5.0.8-Android18-daisy-v46-Release.zip SHA256
+  ```
+
+### 2. Flash in OrangeFox Recovery (`orangefox.img`)
+- **Clean Flash (Recommended):**
+  1. Boot into OrangeFox Recovery (`fastboot boot orangefox.img` if not already installed).
+  2. Go to **Wipe** → wipe **Dalvik / ART Cache** + **Data** (or **Format Data** if switching from another ROM).
+  3. Install **`HyperOS-5.0.8-Android18-daisy-v46-Release.zip`** (flashes `boot.img`, `vendor.img`, `system.img`, and `splash.img` to your active slot cleanly and keeps OrangeFox permanent).
+  4. Reboot System. First boot applies default wallpaper, `Candy.ogg` ringtones (SIM 1 & SIM 2), and ART optimizations.
+- **Dirty Flash (from `v45`):**
+  1. Decrypt `/data` in OrangeFox with your PIN/password first so `update-binary` can refresh cached wallpapers and package caches.
+  2. Install **`HyperOS-5.0.8-Android18-daisy-v46-Release.zip`** and Reboot System.
+
+### 3. What's New in `v46`
+- **New Default Wallpaper (`1080×2280`):** Applied across Home, Lock, Framework, `precust_theme`, and `MiWallpaper`.
+- **Louder, Zero-Breakup Speaker Audio:** Raised `wsa-speaker` `RX3 Digital Volume` (`82 → 87`), disabled `64 KB` compressed DSP offload (`audio.offload.disable=true`), enabled `audio.deep_buffer.media=true`, disabled `fluence.speaker` media interference, and tuned `vendor.audio_hal.period_size=480` (`HAL frame count: 480`, `0` post-init `FastMixer` underruns/overruns).
+- **Default `Candy` Ringtone:** Preconfigured `Candy.ogg` (`ro.config.ringtone=Candy.ogg`, `ro.config.ringtone_2=Candy.ogg`) and boot-time MediaStore assignment for both SIM 1 and SIM 2.
+- **Colorful HyperOS 5 About Phone Background:** Multi-lobe HyperOS 5 aurora gradients in `Settings.apk` (`device_lite_bg*.webp`) for Light & Dark modes with original Xiaomi signing preserved.
+- **Minimal Google + Gemini (`targetSdk=37`):** Genuine v3-signed **Google** (`17.80.14.ve.arm64`, omitting optional `70 MB` offline Lens ML split) and **Gemini** (`1.0.1029085851`) in `/product/app/`.
+- **Smaller ZIP (`2,238.40 MiB`):** Compacted & zeroed `vendor.img` (`432 MB`), pruned hardware-impossible `com.android.virt.apex` (`89 MB`) & dead libs, symlinked duplicate assets, and losslessly compressed `.dex` in background MIUI APKs with zero features removed.
+
+---
+
 ## Maintainer & Credits
 
 Designed, ported, engineered, and verified on hardware (`daisy`) by **Riajul** ([`@Riajul18-19`](https://github.com/Riajul18-19)).
