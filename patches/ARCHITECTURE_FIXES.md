@@ -1,4 +1,4 @@
-# HyperOS 5 (Android 18 UI / v44) Port Architecture & Engineering Fixes (`daisy`)
+# HyperOS 5 (Android 18 UI / v45) Port Architecture & Engineering Fixes (`daisy`)
 
 **Author:** Riajul (`Riajul18-19`)
 
@@ -43,7 +43,7 @@ All runtime fixes below are implemented reproducibly in `scripts/build_release.p
   - Switched `pm.dexopt.first-boot=verify`, `pm.dexopt.boot-after-ota=verify`, and offloaded `dalvik.vm.dex2oat-cpu-set=4,5,6,7` so UI/SetupWizard cores `0-3` remain responsive.
   - Applied native `init.rc` `on boot` sysfs writes for `mmcblk0`, VM/zRAM, cpusets, `cpu_boost`, and `kgsl-3d0` before first frame, and guarded one-time `pm grant`/`appops` calls behind `persist.daisy.perms_v26`.
 
-## 4. v42–v44 UI Scaling, WebView, Telephony CPU, HWC Display & Performance Fixes
+## 4. v42–v45 UI Scaling, WebView, Telephony CPU, HWC Display, Audio & Network Fixes
 - **AutoDensity `420dpi` Fix**:
   - `daisy` panel skewed `xdpi`/`ydpi` (`mPPI=457.19`) caused MIUI AutoDensity (`1.2408x`) to force `521dpi` and clip Quick Panel, Permission Dialogs, and Themes on the right edge (`Requested w=1271 > 1080`). Set `ro.miui.density.primaryscale=0.805906` and `ro.miui.density.secondaryscale=0.805906` (`1.24084 * 0.805906 = 1.0`) for crisp native `420dpi` across all MIUIX apps.
 - **Google Sign-in WebView Fix**:
@@ -54,6 +54,9 @@ All runtime fixes below are implemented reproducibly in `scripts/build_release.p
   - Short-circuited `SatelliteController.*ViaConfigupdater` polling in `telephony-common.jar` and `MiSightImpl.sendEvent` / `MiSight.sendEvent` in `miui-framework.jar`, disabled looping `com.android.rkpdapp` (`remote_provisioning.enable_rkpd=false`), and recompiled matching `arm64`/`arm` `boot.art` + `boot-framework-adservices.art` boot images (zero `dex2oat` mismatch fallback).
 - **Camera, FaceLock, Launcher & App Compatibility (`<18` + `18`)**:
   - Disabled Chrome search widget in `MiuiHome.apk` (`classes.dex`), enabled SurfaceFlinger layer caching, pre-compiled `com.miui.face`, `com.android.camera`, `com.android.settings`, `com.android.contacts`, `com.android.mms`, `com.android.server.telecomui`, `com.android.systemui`, and `miui.systemui.plugin` with `-m speed`, and verified installation of legacy (`targetSdk 24`–`34`) through Android 18 (`targetSdk 37`) APKs.
+- **v45 Clear Speaker Audio & Dual-SIM/WLAN Stability Fix**:
+  - Eliminated `AudioOut_D` FastMixer underruns/jitter (`7,985` underruns / `172.65 ms` max jitter -> `0` post-init underruns / `0.36 ms` max jitter) by setting `vendor.audio_hal.period_size=480`, `aaudio.mmap_policy=1` / `aaudio.mmap_exclusive_policy=1` / `aaudio.hw_burst_min_usec=10000`, disabling missing `ro.audio.soundfx.dirac=false`, speaker-distorting `vendor.audio.safx.pbe.enabled=false`, and `audio.offload.video=false`, adding `-2 dB` `wsa-speaker` `RX3 Digital Volume` (`84 -> 82`) anti-clipping headroom in `/vendor/etc/mixer_paths_mtp.xml`, and prioritizing `/dev/cpuctl/audio/cpu.shares=20480` + `/dev/stune/audio` (`schedtune.boost=15`, `prefer_idle=1`).
+  - Restored stable Dual-SIM registration and populated `Settings -> WLAN` scan lists by removing invalid `ro.ril.hsxpa=5` / `ro.ril.*` / `pm.sleep_mode=1` / `ro.ril.disable.power.collapse=0` overrides, restoring `wifi.supplicant_scan_interval=15`, and normalizing stale `20` / `23-33` network modes to `9,9`.
 - **v44 Zero-Flicker HWC, SchedTune, GPU, Multitasking, Touch & Connectivity Optimization**:
   - Aligned `system/build.prop` with `msm8953` QTI `hwcomposer-2-1` (`debug.sf.disable_client_composition_cache=1`, `enable_layer_caching=0`, `predict_hwc_composition_strategy=0`, `auto_latch_unsignaled=0`) and removed conflicting SF idle/touch/app duration overrides and `fb0/idle_time` writes, eliminating `mdss_fb_atomic_commit_ioctl: atomic commit failed ret:-22` / `ion_import_fd` screen flicker (`0` atomic errors under active USB + UI stress).
   - Created `/dev/stune/{top-app,rt,touch,foreground_window,foreground,background}` cgroups and `/dev/cpuctl` CPU share hierarchy (`top-app=20480`, `touch/display=15360`, `background=512`), hooked `on property:vendor.post_boot.parsed=1` so `init.qcom.post_boot.sh` cannot reset VM (`swappiness=80`, `vfs_cache_pressure=60`), eMMC `read_ahead_kb=128`, `schedutil` (`up_rate_limit_us=250`, `down_rate_limit_us=15000`), or Adreno 506 `kgsl-3d0` (`216` idle floor / `400` wake / `725 MHz` peak, `idle_timer=120`).

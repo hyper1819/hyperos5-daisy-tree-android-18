@@ -17,10 +17,10 @@ TARGET = os.path.join(WORKSPACE, "daisy_target")
 SYSTEM_IMG = os.path.join(WORKSPACE, "system.img")
 BOOT_IMG = os.path.join(WORKSPACE, "boot.img")
 VENDOR_IMG = os.path.join(WORKSPACE, "vendor.img")
-FINAL_ZIP = os.path.join(WORKSPACE, "HyperOS-5.0.8-Android18-daisy-v44-Release.zip")
+FINAL_ZIP = os.path.join(WORKSPACE, "HyperOS-5.0.8-Android18-daisy-v45-Release.zip")
 ALIAS_ZIP = os.path.join(WORKSPACE, "HyperOS-5-Android18-daisy.zip")
-BUILD_REPORT = os.path.join(WORKSPACE, "v44_release_build_report.txt")
-CHANGES_MD = os.path.join(WORKSPACE, "release_v44_changes.md")
+BUILD_REPORT = os.path.join(WORKSPACE, "v45_release_build_report.txt")
+CHANGES_MD = os.path.join(WORKSPACE, "release_v45_changes.md")
 MAX_SYSTEM_SIZE = 2684354560
 
 def log(msg):
@@ -2496,16 +2496,9 @@ def update_build_prop_performance():
         'ro.lmk.swap_util_max': '85',
         'persist.sys.perf.gaming_mode': '1',
         'sys.use_fifo_ui': '1',
-        # Connectivity, Power Collapse & Battery Efficiency (zero performance loss)
+        # Connectivity & Offline Log Tuning (clean QCRIL registration & fresh Wi-Fi scan list)
         'net.tcp_def_init_rwnd': '60',
-        'ro.ril.hsxpa': '5',
-        'ro.ril.gprsclass': '12',
-        'ro.ril.hep': '1',
-        'ro.ril.hsdpa.category': '24',
-        'ro.ril.hsupa.category': '7',
-        'pm.sleep_mode': '1',
-        'ro.ril.disable.power.collapse': '0',
-        'wifi.supplicant_scan_interval': '180',
+        'wifi.supplicant_scan_interval': '15',
         'persist.sys.offlinelog.kernel': 'false',
         'persist.sys.offlinelog.logcat': 'false',
         # Daisy Native 2G/3G/4G Network & Radio Optimization
@@ -2525,10 +2518,17 @@ def update_build_prop_performance():
         'ro.ril.enable.amr.wideband': '1',
         'ro.telephony.call_ring.delay': '0',
         'ro.telephony.call_ring.multiple': 'false',
-        # Media & Volume Dialog Optimization
+        # Media, Clear Speaker Audio & Volume Dialog Optimization
         'debug.stagefright.ccodec': '1',
         'debug.stagefright.omx_default_rank': '0',
         'persist.sys.miui.volume_blur': '0',
+        'vendor.audio_hal.period_size': '480',
+        'aaudio.mmap_policy': '1',
+        'aaudio.mmap_exclusive_policy': '1',
+        'aaudio.hw_burst_min_usec': '10000',
+        'ro.audio.soundfx.dirac': 'false',
+        'vendor.audio.safx.pbe.enabled': 'false',
+        'audio.offload.video': 'false',
         # Default Light Theme & Zero Glass Blur
         'persist.sys.theme': '0',
         'persist.sys.ui_night_mode': '1',
@@ -2568,6 +2568,13 @@ def update_build_prop_performance():
         'persist.sys.touch_up_boost.enable',
         'persist.sys.miui.touch_response',
         'view.touch_slop',
+        'ro.ril.hsxpa',
+        'ro.ril.gprsclass',
+        'ro.ril.hep',
+        'ro.ril.hsdpa.category',
+        'ro.ril.hsupa.category',
+        'pm.sleep_mode',
+        'ro.ril.disable.power.collapse',
     ]
     for pf in [
         os.path.join(TARGET, 'system/build.prop'),
@@ -2708,9 +2715,9 @@ apply_daisy_tuning() {
     echo 100 > /sys/module/cpu_boost/parameters/input_boost_ms 2>/dev/null
     echo 1 > /sys/module/cpu_boost/parameters/sched_boost_on_input 2>/dev/null
 
-    # Ensure SchedTune groups exist & boost foreground/UI/touch responsiveness
+    # Ensure SchedTune groups exist & boost foreground/UI/touch/audio responsiveness
     if [ -d /dev/stune ]; then
-        for g in top-app rt touch foreground_window foreground background; do
+        for g in top-app rt touch audio foreground_window foreground background; do
             mkdir -p "/dev/stune/$g" 2>/dev/null
             chown system:system "/dev/stune/$g" "/dev/stune/$g/tasks" "/dev/stune/$g/cgroup.procs" 2>/dev/null
             chmod 0664 "/dev/stune/$g/tasks" "/dev/stune/$g/cgroup.procs" 2>/dev/null
@@ -2721,6 +2728,8 @@ apply_daisy_tuning() {
         echo 1 > /dev/stune/rt/schedtune.prefer_idle 2>/dev/null
         echo 20 > /dev/stune/touch/schedtune.boost 2>/dev/null
         echo 1 > /dev/stune/touch/schedtune.prefer_idle 2>/dev/null
+        echo 15 > /dev/stune/audio/schedtune.boost 2>/dev/null
+        echo 1 > /dev/stune/audio/schedtune.prefer_idle 2>/dev/null
         echo 10 > /dev/stune/foreground_window/schedtune.boost 2>/dev/null
         echo 1 > /dev/stune/foreground_window/schedtune.prefer_idle 2>/dev/null
         echo 5 > /dev/stune/foreground/schedtune.boost 2>/dev/null
@@ -2729,6 +2738,7 @@ apply_daisy_tuning() {
         echo 0 > /dev/stune/background/schedtune.prefer_idle 2>/dev/null
     fi
     echo 20480 > /dev/cpuctl/top-app/cpu.shares 2>/dev/null
+    echo 20480 > /dev/cpuctl/audio/cpu.shares 2>/dev/null
     echo 15360 > /dev/cpuctl/touch/cpu.shares 2>/dev/null
     echo 15360 > /dev/cpuctl/display/cpu.shares 2>/dev/null
     echo 12288 > /dev/cpuctl/foreground_window/cpu.shares 2>/dev/null
@@ -2777,22 +2787,23 @@ if [ -b /dev/block/zram0 ]; then
     fi
 fi
 
+# Normalize any stale 5G/TD-SCDMA preferred_network_mode (e.g. 20/23-33) to native 2G/3G/4G (9,9)
+CUR_NET=$(settings get global preferred_network_mode 2>/dev/null)
+case "$CUR_NET" in
+    *20*|*32*|*33*|*23*|*24*|*25*|*26*|*27*|*28*|*29*|*30*|*31*)
+        settings put global preferred_network_mode 9,9 >/dev/null 2>&1
+        settings put global preferred_network_mode1 9 >/dev/null 2>&1
+        settings put global preferred_network_mode2 9 >/dev/null 2>&1
+        ;;
+esac
+
 # 2. One-time Settings/PM setup (runs synchronously so oneshot init doesn't kill subshell)
-MARKER=/data/system/daisy_v44_init_done
+MARKER=/data/system/daisy_v45_init_done
 if [ ! -f "$MARKER" ]; then
     pm uninstall --user 0 mark.via.gp >/dev/null 2>&1
     pm uninstall --user 0 com.google.android.apps.nbu.files >/dev/null 2>&1
     pm disable-user --user 0 com.android.rkpdapp >/dev/null 2>&1
     device_config put activity_manager no_kill_cached_processes_post_boot_completed_duration_millis 15000 >/dev/null 2>&1
-    # Normalize any stale 5G preferred_network_mode (e.g. 32/33) to native 2G/3G/4G (9,9)
-    CUR_NET=$(settings get global preferred_network_mode 2>/dev/null)
-    case "$CUR_NET" in
-        *32*|*33*|*23*|*24*|*25*|*26*|*27*|*28*|*29*|*30*|*31*)
-            settings put global preferred_network_mode 9,9 >/dev/null 2>&1
-            settings put global preferred_network_mode1 9 >/dev/null 2>&1
-            settings put global preferred_network_mode2 9 >/dev/null 2>&1
-            ;;
-    esac
     SOFTAP_XML=/data/misc_ce/0/apexdata/com.android.wifi/WifiConfigStoreSoftAp.xml
     if [ -f "$SOFTAP_XML" ] && grep -qE 'value="2007"|80211axEnabled.*true|80211beEnabled.*true|name="Band" value="3"' "$SOFTAP_XML" 2>/dev/null; then
         rm -f "$SOFTAP_XML" 2>/dev/null
@@ -2852,16 +2863,16 @@ if [ ! -f "$MARKER" ]; then
     mkdir -p /data/system 2>/dev/null
     touch "$MARKER" 2>/dev/null
 elif dumpsys package com.android.systemui 2>/dev/null | grep -q "run-from-apk"; then
-    rm -f /data/system/.v43_art_compiled 2>/dev/null
+    rm -f /data/system/.v43_art_compiled /data/system/.v45_art_compiled 2>/dev/null
 fi
-if [ ! -f /data/system/.v43_art_compiled ]; then
+if [ ! -f /data/system/.v45_art_compiled ] && [ ! -f /data/system/.v43_art_compiled ]; then
     for p in com.android.systemui miui.systemui.plugin com.miui.home com.miui.face com.android.permissioncontroller com.android.server.telecomui com.android.phone com.miui.aod com.android.camera com.android.settings com.android.contacts com.android.mms com.android.incallui com.android.thememanager; do
         cmd package compile -m speed "$p" >/dev/null 2>&1
     done
     for p in com.android.deskclock com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview; do
         cmd package compile -m speed-profile "$p" >/dev/null 2>&1
     done
-    touch /data/system/.v43_art_compiled 2>/dev/null
+    touch /data/system/.v45_art_compiled 2>/dev/null
 fi
 apply_daisy_tuning
 exit 0
@@ -4801,6 +4812,13 @@ ea_set /lib64/hw/android.hardware.keymaster@3.0-impl-qti.so security.selinux u:o
         "ro.vendor.build.security_patch": "2027-01-01",
         "ro.telephony.default_network": "9,9",
         "ro.vendor.radio.5g": "0",
+        "vendor.audio_hal.period_size": "480",
+        "aaudio.mmap_policy": "1",
+        "aaudio.mmap_exclusive_policy": "1",
+        "aaudio.hw_burst_min_usec": "10000",
+        "ro.audio.soundfx.dirac": "false",
+        "vendor.audio.safx.pbe.enabled": "false",
+        "audio.offload.video": "false",
     }
     for k, v in vendor_updates.items():
         pat = rf"^{re.escape(k)}=.*"
@@ -4859,6 +4877,34 @@ ea_set /etc/init/hw/init.qcom.rc security.selinux u:object_r:vendor_configs_file
             piq = subprocess.Popen(["debugfs", "-w", VENDOR_IMG], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             piq.communicate(iq_cmds.encode())
             log("  Updated /vendor/etc/init/hw/init.qcom.rc swappiness (100 -> 60) in vendor.img.")
+
+    # Add 2dB anti-clipping headroom to wsa-speaker in vendor/etc/mixer_paths_mtp.xml
+    mp_tmp = "/tmp/vendor_mixer_paths_mtp_v45"
+    if os.path.exists(mp_tmp):
+        os.remove(mp_tmp)
+    if subprocess.call(["debugfs", "-R", f"dump /etc/mixer_paths_mtp.xml {mp_tmp}", VENDOR_IMG], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0 and os.path.exists(mp_tmp):
+        with open(mp_tmp, "r", encoding="utf-8", errors="ignore") as f:
+            mp = f.read()
+        mp_new = re.sub(
+            r'(<path name="wsa-speaker">.*?<ctl name="RX3 Digital Volume" value=")\d+(")',
+            r'\g<1>82\g<2>',
+            mp,
+            flags=re.DOTALL,
+        )
+        if mp_new != mp:
+            with open(mp_tmp, "w", encoding="utf-8") as f:
+                f.write(mp_new)
+            mp_cmds = f"""
+rm /etc/mixer_paths_mtp.xml
+write {mp_tmp} /etc/mixer_paths_mtp.xml
+set_inode_field /etc/mixer_paths_mtp.xml mode 0100644
+set_inode_field /etc/mixer_paths_mtp.xml uid 0
+set_inode_field /etc/mixer_paths_mtp.xml gid 0
+ea_set /etc/mixer_paths_mtp.xml security.selinux u:object_r:vendor_configs_file:s0
+"""
+            pmp = subprocess.Popen(["debugfs", "-w", VENDOR_IMG], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            pmp.communicate(mp_cmds.encode())
+            log("  Updated /vendor/etc/mixer_paths_mtp.xml wsa-speaker RX3 Digital Volume (84 -> 82) for clear audio.")
 
     # Sanitize /odm/etc/build.prop and /vendor_dlkm/etc/build.prop (remove userdebug/lineage_daisy & fix 0600 mode)
     sub_props = [
@@ -5031,6 +5077,11 @@ on boot
     chown system system /dev/stune/touch/cgroup.procs
     chmod 0664 /dev/stune/touch/tasks
     chmod 0664 /dev/stune/touch/cgroup.procs
+    mkdir /dev/stune/audio 0755 system system
+    chown system system /dev/stune/audio/tasks
+    chown system system /dev/stune/audio/cgroup.procs
+    chmod 0664 /dev/stune/audio/tasks
+    chmod 0664 /dev/stune/audio/cgroup.procs
     mkdir /dev/stune/foreground_window 0755 system system
     chown system system /dev/stune/foreground_window/tasks
     chown system system /dev/stune/foreground_window/cgroup.procs
@@ -5052,6 +5103,8 @@ on boot
     write /dev/stune/rt/schedtune.prefer_idle 1
     write /dev/stune/touch/schedtune.boost 20
     write /dev/stune/touch/schedtune.prefer_idle 1
+    write /dev/stune/audio/schedtune.boost 15
+    write /dev/stune/audio/schedtune.prefer_idle 1
     write /dev/stune/foreground_window/schedtune.boost 10
     write /dev/stune/foreground_window/schedtune.prefer_idle 1
     write /dev/stune/foreground/schedtune.boost 5
@@ -5059,6 +5112,7 @@ on boot
     write /dev/stune/background/schedtune.boost 0
     write /dev/stune/background/schedtune.prefer_idle 0
     write /dev/cpuctl/top-app/cpu.shares 20480
+    write /dev/cpuctl/audio/cpu.shares 20480
     write /dev/cpuctl/touch/cpu.shares 15360
     write /dev/cpuctl/display/cpu.shares 15360
     write /dev/cpuctl/foreground_window/cpu.shares 12288
@@ -5132,6 +5186,7 @@ on property:vendor.post_boot.parsed=1
     write /sys/class/kgsl/kgsl-3d0/min_pwrlevel 6
     write /sys/class/kgsl/kgsl-3d0/default_pwrlevel 4
     write /sys/class/kgsl/kgsl-3d0/idle_timer 120
+    write /dev/cpuctl/audio/cpu.shares 20480
     write /proc/sys/net/ipv4/tcp_fastopen 3
     write /proc/sys/net/ipv4/tcp_tw_reuse 1
     write /proc/sys/net/ipv4/tcp_low_latency 1

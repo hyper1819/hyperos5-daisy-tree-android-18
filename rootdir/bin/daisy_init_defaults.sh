@@ -85,9 +85,9 @@ apply_daisy_tuning() {
     echo 100 > /sys/module/cpu_boost/parameters/input_boost_ms 2>/dev/null
     echo 1 > /sys/module/cpu_boost/parameters/sched_boost_on_input 2>/dev/null
 
-    # Ensure SchedTune groups exist & boost foreground/UI/touch responsiveness
+    # Ensure SchedTune groups exist & boost foreground/UI/touch/audio responsiveness
     if [ -d /dev/stune ]; then
-        for g in top-app rt touch foreground_window foreground background; do
+        for g in top-app rt touch audio foreground_window foreground background; do
             mkdir -p "/dev/stune/$g" 2>/dev/null
             chown system:system "/dev/stune/$g" "/dev/stune/$g/tasks" "/dev/stune/$g/cgroup.procs" 2>/dev/null
             chmod 0664 "/dev/stune/$g/tasks" "/dev/stune/$g/cgroup.procs" 2>/dev/null
@@ -98,6 +98,8 @@ apply_daisy_tuning() {
         echo 1 > /dev/stune/rt/schedtune.prefer_idle 2>/dev/null
         echo 20 > /dev/stune/touch/schedtune.boost 2>/dev/null
         echo 1 > /dev/stune/touch/schedtune.prefer_idle 2>/dev/null
+        echo 15 > /dev/stune/audio/schedtune.boost 2>/dev/null
+        echo 1 > /dev/stune/audio/schedtune.prefer_idle 2>/dev/null
         echo 10 > /dev/stune/foreground_window/schedtune.boost 2>/dev/null
         echo 1 > /dev/stune/foreground_window/schedtune.prefer_idle 2>/dev/null
         echo 5 > /dev/stune/foreground/schedtune.boost 2>/dev/null
@@ -106,6 +108,7 @@ apply_daisy_tuning() {
         echo 0 > /dev/stune/background/schedtune.prefer_idle 2>/dev/null
     fi
     echo 20480 > /dev/cpuctl/top-app/cpu.shares 2>/dev/null
+    echo 20480 > /dev/cpuctl/audio/cpu.shares 2>/dev/null
     echo 15360 > /dev/cpuctl/touch/cpu.shares 2>/dev/null
     echo 15360 > /dev/cpuctl/display/cpu.shares 2>/dev/null
     echo 12288 > /dev/cpuctl/foreground_window/cpu.shares 2>/dev/null
@@ -154,22 +157,23 @@ if [ -b /dev/block/zram0 ]; then
     fi
 fi
 
+# Normalize any stale 5G/TD-SCDMA preferred_network_mode (e.g. 20/23-33) to native 2G/3G/4G (9,9)
+CUR_NET=$(settings get global preferred_network_mode 2>/dev/null)
+case "$CUR_NET" in
+    *20*|*32*|*33*|*23*|*24*|*25*|*26*|*27*|*28*|*29*|*30*|*31*)
+        settings put global preferred_network_mode 9,9 >/dev/null 2>&1
+        settings put global preferred_network_mode1 9 >/dev/null 2>&1
+        settings put global preferred_network_mode2 9 >/dev/null 2>&1
+        ;;
+esac
+
 # 2. One-time Settings/PM setup (runs synchronously so oneshot init doesn't kill subshell)
-MARKER=/data/system/daisy_v44_init_done
+MARKER=/data/system/daisy_v45_init_done
 if [ ! -f "$MARKER" ]; then
     pm uninstall --user 0 mark.via.gp >/dev/null 2>&1
     pm uninstall --user 0 com.google.android.apps.nbu.files >/dev/null 2>&1
     pm disable-user --user 0 com.android.rkpdapp >/dev/null 2>&1
     device_config put activity_manager no_kill_cached_processes_post_boot_completed_duration_millis 15000 >/dev/null 2>&1
-    # Normalize any stale 5G preferred_network_mode (e.g. 32/33) to native 2G/3G/4G (9,9)
-    CUR_NET=$(settings get global preferred_network_mode 2>/dev/null)
-    case "$CUR_NET" in
-        *32*|*33*|*23*|*24*|*25*|*26*|*27*|*28*|*29*|*30*|*31*)
-            settings put global preferred_network_mode 9,9 >/dev/null 2>&1
-            settings put global preferred_network_mode1 9 >/dev/null 2>&1
-            settings put global preferred_network_mode2 9 >/dev/null 2>&1
-            ;;
-    esac
     SOFTAP_XML=/data/misc_ce/0/apexdata/com.android.wifi/WifiConfigStoreSoftAp.xml
     if [ -f "$SOFTAP_XML" ] && grep -qE 'value="2007"|80211axEnabled.*true|80211beEnabled.*true|name="Band" value="3"' "$SOFTAP_XML" 2>/dev/null; then
         rm -f "$SOFTAP_XML" 2>/dev/null
@@ -229,16 +233,16 @@ if [ ! -f "$MARKER" ]; then
     mkdir -p /data/system 2>/dev/null
     touch "$MARKER" 2>/dev/null
 elif dumpsys package com.android.systemui 2>/dev/null | grep -q "run-from-apk"; then
-    rm -f /data/system/.v43_art_compiled 2>/dev/null
+    rm -f /data/system/.v43_art_compiled /data/system/.v45_art_compiled 2>/dev/null
 fi
-if [ ! -f /data/system/.v43_art_compiled ]; then
+if [ ! -f /data/system/.v45_art_compiled ] && [ ! -f /data/system/.v43_art_compiled ]; then
     for p in com.android.systemui miui.systemui.plugin com.miui.home com.miui.face com.android.permissioncontroller com.android.server.telecomui com.android.phone com.miui.aod com.android.camera com.android.settings com.android.contacts com.android.mms com.android.incallui com.android.thememanager; do
         cmd package compile -m speed "$p" >/dev/null 2>&1
     done
     for p in com.android.deskclock com.xiaomi.account com.xiaomi.xmsf com.miui.cloudservice com.miui.securitycenter com.miui.gallery com.miui.mediaviewer com.android.fileexplorer com.miui.miwallpaper com.miui.global.packageinstaller com.android.chrome com.google.android.gms com.android.vending com.android.webview; do
         cmd package compile -m speed-profile "$p" >/dev/null 2>&1
     done
-    touch /data/system/.v43_art_compiled 2>/dev/null
+    touch /data/system/.v45_art_compiled 2>/dev/null
 fi
 apply_daisy_tuning
 exit 0

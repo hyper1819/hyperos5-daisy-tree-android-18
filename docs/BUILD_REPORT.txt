@@ -5,8 +5,8 @@ Device: Xiaomi Mi A2 Lite (daisy)
 Target OS: HyperOS 5 (Android 18 UI / Daifuku EasterEgg / 2027-01-01 SPL on API 37 Kernel 4.9 Base)
 Build Type: v41-Release (Chrome Default, Global Account/Viewers, Minimal EROFS, Full ART/Boot-Adservices Fixed)
 Maintainer: Riajul
-Build Duration: 292.60 seconds
-Build Timestamp: 2026-12-07 01:59:19 UTC
+Build Duration: 323.89 seconds
+Build Timestamp: 2026-12-07 10:55:20 UTC
 
 1. PARTITION LIMITS & SYSTEM.IMG AUDIT
 --------------------------------------------------------------------------------
@@ -91,14 +91,14 @@ Total Unlabeled Inodes:    0 (100% compliant)
 
 4. FINAL DELIVERABLE ZIP
 --------------------------------------------------------------------------------
-ZIP File:                  /home/riajul/Pictures/HyperOS/HyperOS-5.0.8-Android18-daisy-v44-Release.zip
-ZIP Size:                  2,419,110,177 bytes (2307.04 MB)
+ZIP File:                  /home/riajul/Pictures/HyperOS/HyperOS-5.0.8-Android18-daisy-v45-Release.zip
+ZIP Size:                  2,419,109,250 bytes (2307.04 MB)
 ZIP Integrity:             VERIFIED (unzip -t passed with 0 CRC errors)
 
 5. SHA-256 CHECKSUMS
 --------------------------------------------------------------------------------
-ZIP:        98c500ce4bfd1fcbf1e981e718076a4524de56d4f9d53b7fb3e053f442b63467  HyperOS-5.0.8-Android18-daisy-v44-Release.zip
-system.img: 1a30d0a7b666e174b431fa2dcd6f7b1a4dbe9cbd69ad5808d64f1ee9e1cdb282  system.img
+ZIP:        55d0a5d746eca80345c95145b10ada9b0a5bb83d54dc980fc3f84601b5fa7eb5  HyperOS-5.0.8-Android18-daisy-v45-Release.zip
+system.img: f055b320e4f282423359b0103214dd692536d76f662cea707194ee796cb10097  system.img
 boot.img:   1fcb394fea357d1795c634956b7f5b773b0b8277b118151832bb68c6e63e2916  boot.img
-vendor.img: 28d55ba6afa29a737e10b62c05d8454af66bd86d284a161934366178c1631521  vendor.img
+vendor.img: 408c645ae90e0ce3dae134834ba670bc4a58fae3c2817107931b2404834c0a79  vendor.img
 ================================================================================
